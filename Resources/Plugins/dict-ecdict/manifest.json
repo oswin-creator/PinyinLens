@@ -1,0 +1,18 @@
+{
+  "id": "dict-ecdict",
+  "type": "dictionary",
+  "name": "ECDICT Rank Index",
+  "version": "2026.10.20.3",
+  "runtime": "ecdict-rank",
+  "sizeBytes": 8880128,
+  "sha256": "54ed081d80fb17c8ceca469acdd3c336284e0e07b8760c850b5cb1e403762d0e",
+  "url": "https://github.com/skywind3000/ECDICT",
+  "license": "MIT",
+  "minRAMBytes": 0,
+  "revision": "9c46923fb81a2eb6c264a3a1689562ea7bc56b6a",
+  "source": "bundled",
+  "sourceDate": "2026-10-20T02:25:07Z",
+  "sourceChecksum": "d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc",
+  "coreUpdateKind": "ecdict",
+  "summary": "补充英语词频和义项排序，让多义词结果更自然。"
+}

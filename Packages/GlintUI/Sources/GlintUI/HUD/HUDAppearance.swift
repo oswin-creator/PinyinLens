@@ -1,0 +1,165 @@
+import AppKit
+import SwiftUI
+
+public enum HUDLayoutStyle: Equatable, Sendable {
+    case selectedTranslations
+    case candidateRow
+}
+
+public enum HUDBackgroundStyle: String, CaseIterable, Sendable {
+    case frostedGlass
+    case darkGlass
+    case solid
+
+    public var title: String {
+        switch self {
+        case .darkGlass: return "系统玻璃"
+        case .frostedGlass: return "磨砂玻璃"
+        case .solid: return "纯色"
+        }
+    }
+}
+
+public enum HUDDensity: String, CaseIterable, Sendable {
+    case compact
+    case standard
+    case spacious
+
+    public var title: String {
+        switch self {
+        case .compact: return "紧凑"
+        case .standard: return "标准"
+        case .spacious: return "宽松"
+        }
+    }
+}
+
+public struct HUDColor: Codable, Equatable, Sendable {
+    private enum CodingKeys: String, CodingKey {
+        case red
+        case green
+        case blue
+    }
+
+    public let red: Double
+    public let green: Double
+    public let blue: Double
+
+    public init(
+        red: Double,
+        green: Double,
+        blue: Double
+    ) {
+        self.red = Self.clamp(red)
+        self.green = Self.clamp(green)
+        self.blue = Self.clamp(blue)
+    }
+
+    public init(nsColor: NSColor) {
+        let resolved = nsColor.usingColorSpace(.sRGB) ?? .black
+        self.init(
+            red: resolved.redComponent,
+            green: resolved.greenComponent,
+            blue: resolved.blueComponent
+        )
+    }
+
+    public init(_ color: Color) {
+        self.init(nsColor: NSColor(color))
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            red: try container.decode(Double.self, forKey: .red),
+            green: try container.decode(Double.self, forKey: .green),
+            blue: try container.decode(Double.self, forKey: .blue)
+        )
+    }
+
+    public var color: Color {
+        Color(
+            .sRGB,
+            red: red,
+            green: green,
+            blue: blue
+        )
+    }
+
+    private static func clamp(_ value: Double) -> Double {
+        guard value.isFinite else { return 0 }
+        return min(max(value, 0), 1)
+    }
+}
+
+public struct HUDAppearance: Equatable, Sendable {
+    public static let defaultTextColor = HUDColor(
+        red: 0.95,
+        green: 0.95,
+        blue: 0.97
+    )
+    public static let defaultBackgroundColor = HUDColor(
+        red: 0.11,
+        green: 0.11,
+        blue: 0.12
+    )
+    public static let fontSizeRange = 12.0...18.0
+    public static let selectedTranslationSpacingRange = 8.0...24.0
+    public static let `default` = HUDAppearance()
+
+    public var backgroundStyle: HUDBackgroundStyle
+    public var textColor: HUDColor
+    public var backgroundColor: HUDColor
+    public var usesCustomTextColor: Bool
+    public var fontSize: Double
+    public var density: HUDDensity
+    public var selectedTranslationSpacing: Double
+
+    public init(
+        backgroundStyle: HUDBackgroundStyle = .frostedGlass,
+        textColor: HUDColor = Self.defaultTextColor,
+        backgroundColor: HUDColor = Self.defaultBackgroundColor,
+        usesCustomTextColor: Bool = false,
+        fontSize: Double = 14,
+        density: HUDDensity = .standard,
+        selectedTranslationSpacing: Double = 14
+    ) {
+        let validFontSize = fontSize.isFinite ? fontSize : 14
+        self.backgroundStyle = backgroundStyle
+        self.textColor = textColor
+        self.backgroundColor = backgroundColor
+        self.usesCustomTextColor = usesCustomTextColor
+        self.fontSize = min(
+            max(validFontSize, Self.fontSizeRange.lowerBound),
+            Self.fontSizeRange.upperBound
+        )
+        self.density = density
+        let validTranslationSpacing =
+            selectedTranslationSpacing.isFinite
+            ? selectedTranslationSpacing
+            : 14
+        self.selectedTranslationSpacing = min(
+            max(
+                validTranslationSpacing,
+                Self.selectedTranslationSpacingRange.lowerBound
+            ),
+            Self.selectedTranslationSpacingRange.upperBound
+        )
+    }
+
+    public var effectiveTextColor: HUDColor {
+        if usesCustomTextColor {
+            return textColor
+        }
+        return Self.defaultTextColor
+    }
+
+    public var resolvedTextColor: Color {
+        effectiveTextColor.color
+    }
+
+    public var resolvedSecondaryTextColor: Color {
+        effectiveTextColor.color.opacity(0.72)
+    }
+
+}

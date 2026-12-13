@@ -1,0 +1,23 @@
+{
+  "runtime": "ctranslate2",
+  "version": "4.8.3",
+  "sentencepieceVersion": "0.2.2",
+  "files": {
+    "bin/libctranslate2.dylib": {
+      "sizeBytes": 2052160,
+      "sha256": "35db80384b5c6b1b6c99bfdc981cf73913a756786e65fe2bbc89688c675180d9"
+    },
+    "bin/libglintct2.dylib": {
+      "sizeBytes": 57456,
+      "sha256": "7d2f634e0f2b4c3333b98af1ba13eb2b047e266b6b95cf27a18b94aeb894f461"
+    },
+    "bin/libsentencepiece.0.0.0.dylib": {
+      "sizeBytes": 1789760,
+      "sha256": "9766f99568c4e10bb96e06228baf968d1d7862987b300fb22434368a028ae05a"
+    },
+    "bin/libsentencepiece.0.dylib": {
+      "sizeBytes": 1789760,
+      "sha256": "9766f99568c4e10bb96e06228baf968d1d7862987b300fb22434368a028ae05a"
+    }
+  }
+}
