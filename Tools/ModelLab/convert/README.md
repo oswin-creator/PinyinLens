@@ -19,7 +19,7 @@ Prepare or verify the ignored build cache from the repository root:
 ```
 
 The script uses `hf-mirror.com` by default. Override the endpoint with
-`GLINT_HF_ENDPOINT` when needed. The generated CTranslate2 model remains in
+`PINYINLENS_HF_ENDPOINT` when needed. The generated CTranslate2 model remains in
 `Resources/OnlineModels/mt-opus-zh-en/model`, which is ignored by Git. Use
 `scripts/package_opus_model_data.sh` to build the separate online archive;
 model data is never copied into the App bundle.

@@ -14,7 +14,7 @@
 
 namespace {
 
-struct GlintCT2Handle {
+struct PinyinLensCT2Handle {
   sentencepiece::SentencePieceProcessor source;
   sentencepiece::SentencePieceProcessor target;
   std::unique_ptr<ctranslate2::Translator> translator;
@@ -30,7 +30,7 @@ void set_error(char** error, const std::string& message) {
 
 extern "C" {
 
-void* glint_ct2_create(const char* model_dir, char** error) {
+void* pinyinlens_ct2_create(const char* model_dir, char** error) {
   if (error != nullptr) {
     *error = nullptr;
   }
@@ -39,7 +39,7 @@ void* glint_ct2_create(const char* model_dir, char** error) {
       throw std::runtime_error("model directory is null");
     }
 
-    auto handle = std::make_unique<GlintCT2Handle>();
+    auto handle = std::make_unique<PinyinLensCT2Handle>();
     const std::string root(model_dir);
     const auto source_status = handle->source.Load(root + "/source.spm");
     if (!source_status.ok()) {
@@ -61,11 +61,11 @@ void* glint_ct2_create(const char* model_dir, char** error) {
   }
 }
 
-char* glint_ct2_translate(void* raw_handle, const char* text) {
+char* pinyinlens_ct2_translate(void* raw_handle, const char* text) {
   if (raw_handle == nullptr || text == nullptr) {
     return nullptr;
   }
-  auto* handle = static_cast<GlintCT2Handle*>(raw_handle);
+  auto* handle = static_cast<PinyinLensCT2Handle*>(raw_handle);
   try {
     std::vector<std::string> source_tokens;
     const auto encode_status = handle->source.Encode(text, &source_tokens);
@@ -96,12 +96,12 @@ char* glint_ct2_translate(void* raw_handle, const char* text) {
   }
 }
 
-void glint_ct2_free_string(char* value) {
+void pinyinlens_ct2_free_string(char* value) {
   std::free(value);
 }
 
-void glint_ct2_destroy(void* raw_handle) {
-  delete static_cast<GlintCT2Handle*>(raw_handle);
+void pinyinlens_ct2_destroy(void* raw_handle) {
+  delete static_cast<PinyinLensCT2Handle*>(raw_handle);
 }
 
 }  // extern "C"

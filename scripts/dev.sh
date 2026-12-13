@@ -25,14 +25,14 @@ for argument in "$@"; do
 done
 
 started_at=$SECONDS
-project_file="Glint.xcodeproj/project.pbxproj"
+project_file="PinyinLens.xcodeproj/project.pbxproj"
 project_state="$PWD/build/dev-project-inputs.sha256"
 skip_xcodegen=1
 
 project_inputs_hash="$(
   {
     shasum -a 256 project.yml
-    find App/Glint -type f -print
+    find App/PinyinLens -type f -print
   } | LC_ALL=C sort | shasum -a 256 | awk '{print $1}'
 )"
 cached_project_inputs_hash=""
@@ -47,7 +47,7 @@ if [[ "$force_generate" == "1" \
   skip_xcodegen=0
 fi
 
-plugin_state="$HOME/Library/Application Support/Glint/.dev-plugin-inputs.sha256"
+plugin_state="$HOME/Library/Application Support/PinyinLens/.dev-plugin-inputs.sha256"
 plugin_inputs_hash="$(
   {
     shasum -a 256 scripts/install_dev_plugins.sh
@@ -74,8 +74,8 @@ if [[ "$needs_plugins" == "1" ]]; then
   printf '%s\n' "$plugin_inputs_hash" > "$plugin_state"
 fi
 
-GLINT_SKIP_XCODEGEN="$skip_xcodegen" \
-GLINT_BUILD_QUIET=1 \
+PINYINLENS_SKIP_XCODEGEN="$skip_xcodegen" \
+PINYINLENS_BUILD_QUIET=1 \
   ./scripts/build.sh
 
 if [[ "$skip_xcodegen" == "0" ]]; then

@@ -7,9 +7,9 @@
       "sizeBytes": 2052160,
       "sha256": "35db80384b5c6b1b6c99bfdc981cf73913a756786e65fe2bbc89688c675180d9"
     },
-    "bin/libglintct2.dylib": {
-      "sizeBytes": 57456,
-      "sha256": "7d2f634e0f2b4c3333b98af1ba13eb2b047e266b6b95cf27a18b94aeb894f461"
+    "bin/libpinyinlensct2.dylib": {
+      "sizeBytes": 57504,
+      "sha256": "812ff2f74b1f8403d2b2972d72edbfc5df839c5fd66deb9aaa6b4b3ad9ab6a39"
     },
     "bin/libsentencepiece.0.0.0.dylib": {
       "sizeBytes": 1789760,

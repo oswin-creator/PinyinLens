@@ -29,8 +29,8 @@ if [[ ! -x scripts/build_ctranslate2_runtime.sh ]]; then
 fi
 
 for expected in \
-  'Glint-$version-macOS-arm64.dmg' \
-  'Glint-$version-macOS-arm64.pkg' \
+  'PinyinLens-$version-macOS-arm64.dmg' \
+  'PinyinLens-$version-macOS-arm64.pkg' \
   '--min-os-version "$minimum_system"' \
   '-format ULMO'; do
   if ! grep -Fq -- "$expected" scripts/package_test_lib.zsh; then
@@ -41,7 +41,7 @@ done
 
 for library in \
   "$runtime_directory/libctranslate2.dylib" \
-  "$runtime_directory/libglintct2.dylib" \
+  "$runtime_directory/libpinyinlensct2.dylib" \
   "$runtime_directory/libsentencepiece.0.0.0.dylib"; do
   archs="$(lipo -archs "$library")"
   if [[ "$archs" != "arm64" ]]; then
@@ -74,23 +74,23 @@ for library in \
   codesign --verify --strict "$library"
 done
 
-if ! otool -L "$runtime_directory/libglintct2.dylib" \
+if ! otool -L "$runtime_directory/libpinyinlensct2.dylib" \
   | grep -q '@rpath/libctranslate2.dylib'; then
   echo "CTranslate2 bridge does not use the bundled library." >&2
   exit 1
 fi
-if ! otool -L "$runtime_directory/libglintct2.dylib" \
+if ! otool -L "$runtime_directory/libpinyinlensct2.dylib" \
   | grep -q '@rpath/libsentencepiece.0.dylib'; then
   echo "CTranslate2 bridge does not use the bundled SentencePiece library." >&2
   exit 1
 fi
 
 for symbol in \
-  glint_ct2_create \
-  glint_ct2_translate \
-  glint_ct2_free_string \
-  glint_ct2_destroy; do
-  if ! nm -gU "$runtime_directory/libglintct2.dylib" \
+  pinyinlens_ct2_create \
+  pinyinlens_ct2_translate \
+  pinyinlens_ct2_free_string \
+  pinyinlens_ct2_destroy; do
+  if ! nm -gU "$runtime_directory/libpinyinlensct2.dylib" \
     | awk '{ print $3 }' \
     | grep -qx "_$symbol"; then
     echo "Missing bridge symbol: $symbol." >&2

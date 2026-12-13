@@ -12,7 +12,7 @@ sentencepiece_version="0.2.2"
 sentencepiece_revision="e0cce7d37b065b5140349dbe12c6bcf6192fdd78"
 abseil_revision="5650e9cf76d3be4318d5fa3af38ee483ddfd5e4a"
 
-cache_root="${GLINT_CT2_BUILD_CACHE:-$repo_root/Tools/ModelLab/.cache/ctranslate2-runtime}"
+cache_root="${PINYINLENS_CT2_BUILD_CACHE:-$repo_root/Tools/ModelLab/.cache/ctranslate2-runtime}"
 ctranslate2_source="$cache_root/ctranslate2"
 sentencepiece_source="$cache_root/sentencepiece"
 sentencepiece_build="$cache_root/sentencepiece-build"
@@ -124,12 +124,12 @@ xcrun --sdk macosx clang++ \
   -L "$sentencepiece_build/src" \
   -lsentencepiece \
   -Wl,-rpath,@loader_path \
-  -Wl,-install_name,@rpath/libglintct2.dylib \
-  -o "$runtime_directory/libglintct2.dylib"
+  -Wl,-install_name,@rpath/libpinyinlensct2.dylib \
+  -o "$runtime_directory/libpinyinlensct2.dylib"
 
 for library in \
   "$runtime_directory/libctranslate2.dylib" \
-  "$runtime_directory/libglintct2.dylib" \
+  "$runtime_directory/libpinyinlensct2.dylib" \
   "$runtime_directory/libsentencepiece.0.0.0.dylib"; do
   xcrun strip -x -S "$library"
 done
@@ -150,12 +150,12 @@ codesign \
   --force \
   --sign - \
   --timestamp=none \
-  --identifier libglintct2 \
-  "$runtime_directory/libglintct2.dylib"
+  --identifier libpinyinlensct2 \
+  "$runtime_directory/libpinyinlensct2.dylib"
 
 for library in \
   "$runtime_directory/libctranslate2.dylib" \
-  "$runtime_directory/libglintct2.dylib" \
+  "$runtime_directory/libpinyinlensct2.dylib" \
   "$runtime_directory/libsentencepiece.0.0.0.dylib"; do
   archs="$(lipo -archs "$library")"
   if [[ "$archs" != "$architecture" ]]; then
@@ -189,11 +189,11 @@ for library in \
 done
 
 for symbol in \
-  glint_ct2_create \
-  glint_ct2_translate \
-  glint_ct2_free_string \
-  glint_ct2_destroy; do
-  if ! nm -gU "$runtime_directory/libglintct2.dylib" \
+  pinyinlens_ct2_create \
+  pinyinlens_ct2_translate \
+  pinyinlens_ct2_free_string \
+  pinyinlens_ct2_destroy; do
+  if ! nm -gU "$runtime_directory/libpinyinlensct2.dylib" \
     | awk '{ print $3 }' \
     | grep -qx "_$symbol"; then
     echo "Missing bridge symbol: $symbol" >&2
@@ -213,7 +213,7 @@ lock = json.loads(lock_path.read_text(encoding="utf-8"))
 
 for relative_path in (
     "bin/libctranslate2.dylib",
-    "bin/libglintct2.dylib",
+    "bin/libpinyinlensct2.dylib",
     "bin/libsentencepiece.0.0.0.dylib",
     "bin/libsentencepiece.0.dylib",
 ):

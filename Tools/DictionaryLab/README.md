@@ -1,4 +1,4 @@
-# Glint Dictionary Lab
+# PinyinLens Dictionary Lab
 
 Research tooling for preserving dictionary polysemy and evaluating the
 dictionary core. Runtime decisions have been applied to the current routing.
@@ -18,8 +18,8 @@ Build the normalized research lexicon:
 ```bash
 python3 Tools/DictionaryLab/build_normalized_lexicon.py \
   --cedict-gz /tmp/cedict_1_0_ts_utf-8_mdbg.txt.gz \
-  --wiktionary-db "$HOME/Library/Application Support/Glint/plugins/dict-wiktionary-zh-en/dictionary.sqlite3" \
-  --ecdict-db "$HOME/Library/Application Support/Glint/plugins/dict-ecdict/ecdict_rank.sqlite3" \
+  --wiktionary-db "$HOME/Library/Application Support/PinyinLens/plugins/dict-wiktionary-zh-en/dictionary.sqlite3" \
+  --ecdict-db "$HOME/Library/Application Support/PinyinLens/plugins/dict-ecdict/ecdict_rank.sqlite3" \
   --output build/dictionary-core/normalized_lexicon.sqlite3
 ```
 
@@ -28,7 +28,7 @@ python3 Tools/DictionaryLab/build_normalized_lexicon.py \
 ```bash
 python3 Tools/DictionaryLab/benchmark_lexicon.py \
   --lexicon build/dictionary-core/normalized_lexicon.sqlite3 \
-  --current-cedict "$HOME/Library/Application Support/Glint/plugins/dict-cedict/cedict.sqlite3" \
+  --current-cedict "$HOME/Library/Application Support/PinyinLens/plugins/dict-cedict/cedict.sqlite3" \
   --output Tools/DictionaryLab/results/dictionary-core-benchmark.json
 ```
 

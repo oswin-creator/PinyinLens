@@ -6,7 +6,7 @@ repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
 source_directory="$repo_root/Resources/OnlineModels/mt-opus-zh-en"
-output_directory="${GLINT_OPUS_MODEL_OUTPUT_DIR:-$repo_root/build/dist}"
+output_directory="${PINYINLENS_OPUS_MODEL_OUTPUT_DIR:-$repo_root/build/dist}"
 archive_name="mt-opus-zh-en-0.1.0.zip"
 archive_path="$output_directory/$archive_name"
 

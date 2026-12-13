@@ -3,10 +3,10 @@ set -euo pipefail
 
 target_volume="${3:-/}"
 target_prefix="${target_volume%/}"
-app_path="$target_prefix/Applications/Glint.app"
+app_path="$target_prefix/Applications/PinyinLens.app"
 
 if [[ ! -d "$app_path" ]]; then
-  echo "Glint.app was not installed at the expected location." >&2
+  echo "PinyinLens.app was not installed at the expected location." >&2
   exit 1
 fi
 

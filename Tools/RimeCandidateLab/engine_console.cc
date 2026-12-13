@@ -15,7 +15,7 @@ int main(int argc, char** argv) {
 
   RimeApi* rime = rime_get_api();
   RIME_STRUCT(RimeTraits, traits);
-  traits.app_name = "rime.glint.candidate_lab";
+  traits.app_name = "rime.pinyinlens.candidate_lab";
   traits.shared_data_dir = argv[1];
   traits.user_data_dir = argv[2];
   rime->setup(&traits);

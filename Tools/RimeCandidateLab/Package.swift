@@ -11,15 +11,15 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(path: "../../Packages/GlintRimeRelayCore")
+        .package(path: "../../Packages/PinyinLensRimeRelayCore")
     ],
     targets: [
         .executableTarget(
             name: "RimeCandidateBridge",
             dependencies: [
                 .product(
-                    name: "GlintRimeRelayCore",
-                    package: "GlintRimeRelayCore"
+                    name: "PinyinLensRimeRelayCore",
+                    package: "PinyinLensRimeRelayCore"
                 )
             ]
         )

@@ -6,12 +6,12 @@ repository_root="$(
     cd "$(dirname "${BASH_SOURCE[0]}")/.."
     pwd
 )"
-package_path="$repository_root/Tools/GlintEval"
+package_path="$repository_root/Tools/PinyinLensEval"
 app_path="$repository_root/build/AppleTranslationCompare.app"
-output_path="${GLINT_APPLE_TRANSLATION_OUTPUT:-$repository_root/build/apple-translation-benchmark.json}"
-rounds="${GLINT_APPLE_TRANSLATION_ROUNDS:-3}"
-cases_path="${GLINT_APPLE_TRANSLATION_CASES:-$repository_root/Resources/Evaluation/translation-mode-benchmark.json,$repository_root/Resources/Evaluation/dictionary-benchmark.json}"
-direction="${GLINT_APPLE_TRANSLATION_DIRECTION:-zh-en}"
+output_path="${PINYINLENS_APPLE_TRANSLATION_OUTPUT:-$repository_root/build/apple-translation-benchmark.json}"
+rounds="${PINYINLENS_APPLE_TRANSLATION_ROUNDS:-3}"
+cases_path="${PINYINLENS_APPLE_TRANSLATION_CASES:-$repository_root/Resources/Evaluation/translation-mode-benchmark.json,$repository_root/Resources/Evaluation/dictionary-benchmark.json}"
+direction="${PINYINLENS_APPLE_TRANSLATION_DIRECTION:-zh-en}"
 ct2_path="$repository_root/Resources/OnlineModels/mt-opus-zh-en/model"
 
 swift build \
@@ -35,7 +35,7 @@ plutil -create xml1 "$plist_path"
 plutil -insert CFBundleExecutable \
     -string AppleTranslationCompare "$plist_path"
 plutil -insert CFBundleIdentifier \
-    -string com.local.glint.apple-translation-compare "$plist_path"
+    -string com.local.pinyinlens.apple-translation-compare "$plist_path"
 plutil -insert CFBundleName \
     -string AppleTranslationCompare "$plist_path"
 plutil -insert CFBundlePackageType \

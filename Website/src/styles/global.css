@@ -407,7 +407,7 @@
     animation: surface-in 850ms 80ms var(--ease) both;
   }
 
-  .glint-window {
+  .pinyinlens-window {
     position: relative;
     width: min(100%, 700px);
     margin-left: auto;
@@ -423,7 +423,7 @@
       0 0 74px rgb(41 111 229 / 7%);
   }
 
-  .glint-window::before {
+  .pinyinlens-window::before {
     position: absolute;
     z-index: 1;
     top: 0;
@@ -440,7 +440,7 @@
     pointer-events: none;
   }
 
-  .glint-window__chrome {
+  .pinyinlens-window__chrome {
     display: flex;
     align-items: center;
     height: 46px;
@@ -449,33 +449,33 @@
     background: rgb(28 30 36 / 74%);
   }
 
-  .glint-window__lights {
+  .pinyinlens-window__lights {
     display: flex;
     gap: 6px;
   }
 
-  .glint-window__lights i {
+  .pinyinlens-window__lights i {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: #ff5f57;
   }
 
-  .glint-window__lights i:nth-child(2) {
+  .pinyinlens-window__lights i:nth-child(2) {
     background: #febc2e;
   }
 
-  .glint-window__lights i:last-child {
+  .pinyinlens-window__lights i:last-child {
     background: #28c840;
   }
 
-  .glint-window__title {
+  .pinyinlens-window__title {
     margin-left: 16px;
     color: #687386;
     font-size: 10px;
   }
 
-  .glint-window__body {
+  .pinyinlens-window__body {
     min-height: 346px;
     padding: 31px clamp(26px, 3.2vw, 36px) 34px;
     background:
@@ -487,7 +487,7 @@
       transparent;
   }
 
-  .glint-window__input {
+  .pinyinlens-window__input {
     display: flex;
     align-items: baseline;
     min-height: 36px;
@@ -498,13 +498,13 @@
     white-space: nowrap;
   }
 
-  .glint-window__marked {
+  .pinyinlens-window__marked {
     position: relative;
     margin-left: 7px;
     color: var(--blue);
   }
 
-  .glint-window__marked::after {
+  .pinyinlens-window__marked::after {
     position: absolute;
     right: 0;
     bottom: -5px;
@@ -516,7 +516,7 @@
     content: "";
   }
 
-  .glint-window__caret {
+  .pinyinlens-window__caret {
     width: 2px;
     height: 1.18em;
     margin-left: 3px;
@@ -524,8 +524,8 @@
     animation: caret-blink 1.15s steps(1) infinite;
   }
 
-  .glint-choice-bar,
-  .glint-translation-bar {
+  .pinyinlens-choice-bar,
+  .pinyinlens-translation-bar {
     height: 36px;
     border: 1px solid rgb(151 163 181 / 24%);
     border-radius: 999px;
@@ -541,7 +541,7 @@
       transform 280ms var(--ease);
   }
 
-  .glint-choice-bar {
+  .pinyinlens-choice-bar {
     display: flex;
     align-items: center;
     gap: 2px;
@@ -551,14 +551,14 @@
     padding: 3px;
   }
 
-  .glint-choice-bar.is-pending,
-  .glint-translation-bar.is-pending {
+  .pinyinlens-choice-bar.is-pending,
+  .pinyinlens-translation-bar.is-pending {
     opacity: 0;
     transform: translateY(5px);
     pointer-events: none;
   }
 
-  .glint-choice {
+  .pinyinlens-choice {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
@@ -572,7 +572,7 @@
     cursor: pointer;
   }
 
-  .glint-choice__label {
+  .pinyinlens-choice__label {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -589,19 +589,19 @@
       box-shadow 180ms ease;
   }
 
-  .glint-choice__index {
+  .pinyinlens-choice__index {
     color: #717c8e;
     font-size: 8px;
     font-variant-numeric: tabular-nums;
     transition: color 160ms ease;
   }
 
-  .glint-choice:hover .glint-choice__label {
+  .pinyinlens-choice:hover .pinyinlens-choice__label {
     background: rgb(255 255 255 / 5%);
     color: white;
   }
 
-  .glint-choice.is-active .glint-choice__label {
+  .pinyinlens-choice.is-active .pinyinlens-choice__label {
     background: var(--system-blue);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 18%) inset,
@@ -609,11 +609,11 @@
     color: white;
   }
 
-  .glint-choice.is-active .glint-choice__index {
+  .pinyinlens-choice.is-active .pinyinlens-choice__index {
     color: rgb(255 255 255 / 62%);
   }
 
-  .glint-choice-bar__more {
+  .pinyinlens-choice-bar__more {
     display: grid;
     width: 31px;
     align-self: stretch;
@@ -623,7 +623,7 @@
     place-items: center;
   }
 
-  .glint-choice-bar__more svg {
+  .pinyinlens-choice-bar__more svg {
     width: 13px;
     height: 13px;
     fill: none;
@@ -633,7 +633,7 @@
     stroke-width: 1.6;
   }
 
-  .glint-translation-bar {
+  .pinyinlens-translation-bar {
     display: inline-flex;
     align-items: center;
     width: fit-content;
@@ -876,7 +876,7 @@
       max-width: 700px;
     }
 
-    .glint-window {
+    .pinyinlens-window {
       margin-left: 0;
     }
   }
@@ -914,20 +914,20 @@
       max-width: 320px;
     }
 
-    .glint-window {
+    .pinyinlens-window {
       border-radius: 20px;
     }
 
-    .glint-window__body {
+    .pinyinlens-window__body {
       min-height: 252px;
       padding: 24px 20px 26px;
     }
 
-    .glint-window__input {
+    .pinyinlens-window__input {
       font-size: 18px;
     }
 
-    .glint-choice {
+    .pinyinlens-choice {
       min-width: 0;
     }
 
@@ -982,26 +982,26 @@
       font-size: clamp(2.55rem, 11.6vw, 3rem);
     }
 
-    .glint-window__input {
+    .pinyinlens-window__input {
       font-size: 16px;
     }
 
-    .glint-choice {
+    .pinyinlens-choice {
       min-height: 29px;
     }
 
-    .glint-choice__label {
+    .pinyinlens-choice__label {
       gap: 3px;
       height: 24px;
       padding-inline: 5px;
       font-size: 10.5px;
     }
 
-    .glint-choice__index {
+    .pinyinlens-choice__index {
       font-size: 8px;
     }
 
-    .glint-translation-bar {
+    .pinyinlens-translation-bar {
       font-size: 13px;
     }
   }

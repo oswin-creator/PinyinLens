@@ -15,8 +15,8 @@
 先启动探针，再在目标 App 中输入拼音：
 
 ```bash
-GLINT_AX_PROBE_SECONDS=20 \
-  ./build/Build/Products/Debug/Glint.app/Contents/MacOS/Glint \
+PINYINLENS_AX_PROBE_SECONDS=20 \
+  ./build/Build/Products/Debug/PinyinLens.app/Contents/MacOS/PinyinLens \
   --ax-candidate-probe
 ```
 
@@ -27,9 +27,9 @@ GLINT_AX_PROBE_SECONDS=20 \
 自动化环境可能无法让目标 App 保持前台，此时可指定进程：
 
 ```bash
-GLINT_AX_PROBE_PID=12345 \
-GLINT_AX_PROBE_SECONDS=20 \
-  ./build/Build/Products/Debug/Glint.app/Contents/MacOS/Glint \
+PINYINLENS_AX_PROBE_PID=12345 \
+PINYINLENS_AX_PROBE_SECONDS=20 \
+  ./build/Build/Products/Debug/PinyinLens.app/Contents/MacOS/PinyinLens \
   --ax-candidate-probe
 ```
 
@@ -52,8 +52,8 @@ GLINT_AX_PROBE_SECONDS=20 \
 `InputMethodCandidateList`、选中项和可见候选项的全部 AX attribute/value：
 
 ```bash
-swift build --package-path Tools/GlintEval --product CandidateAXProbe
-Tools/GlintEval/.build/debug/CandidateAXProbe --pid <目标 App PID>
+swift build --package-path Tools/PinyinLensEval --product CandidateAXProbe
+Tools/PinyinLensEval/.build/debug/CandidateAXProbe --pid <目标 App PID>
 ```
 
 运行前让目标 App 保持 Apple Pinyin 候选栏可见，例如输入 `jieguo` 并停留在
@@ -72,7 +72,7 @@ bounds、前后字符 bounds、Web marker、候选栏和屏幕可见区域。探
 输入框正文：
 
 ```bash
-swift run --package-path Tools/GlintEval FocusGeometryProbe \
+swift run --package-path Tools/PinyinLensEval FocusGeometryProbe \
   --bundle com.openai.codex \
   --seconds 30
 ```
@@ -88,14 +88,14 @@ frame，不输出候选原文。
 先让微信输入法候选栏保持显示，再执行：
 
 ```bash
-swift build --package-path Tools/GlintEval --product WeTypeAXProbe
-Tools/GlintEval/.build/debug/WeTypeAXProbe --seconds 20
+swift build --package-path Tools/PinyinLensEval --product WeTypeAXProbe
+Tools/PinyinLensEval/.build/debug/WeTypeAXProbe --seconds 20
 ```
 
 固定进程调试可使用：
 
 ```bash
-Tools/GlintEval/.build/debug/WeTypeAXProbe --pid <WeType PID>
+Tools/PinyinLensEval/.build/debug/WeTypeAXProbe --pid <WeType PID>
 ```
 
 重点查看 `selectedSemanticsAvailable` 和
@@ -109,7 +109,7 @@ Tools/GlintEval/.build/debug/WeTypeAXProbe --pid <WeType PID>
 先保持候选栏显示，再运行：
 
 ```bash
-swift run --package-path Tools/GlintEval CandidateProfileProbe \
+swift run --package-path Tools/PinyinLensEval CandidateProfileProbe \
   --bundle <输入法 Bundle ID> \
   --source <输入源 ID> \
   --seconds 30
@@ -118,7 +118,7 @@ swift run --package-path Tools/GlintEval CandidateProfileProbe \
 `SelectedTextItemCacheProbe` 测量分组文本项 reader 的冷读取、热读取和缓存命中：
 
 ```bash
-swift run --package-path Tools/GlintEval SelectedTextItemCacheProbe \
+swift run --package-path Tools/PinyinLensEval SelectedTextItemCacheProbe \
   --bundle <输入法 Bundle ID> \
   --seconds 2 \
   --visible-texts false
@@ -133,9 +133,9 @@ swift run --package-path Tools/GlintEval SelectedTextItemCacheProbe \
 读取 `AXCollectionList` 选中项，不输出候选原文：
 
 ```bash
-swift build --package-path Tools/GlintEval \
+swift build --package-path Tools/PinyinLensEval \
   --product SelectedChildGroupCandidateProbe
-Tools/GlintEval/.build/debug/SelectedChildGroupCandidateProbe \
+Tools/PinyinLensEval/.build/debug/SelectedChildGroupCandidateProbe \
   --bundle com.iflytek.inputmethod.iFlytekIME \
   --seconds 20
 ```

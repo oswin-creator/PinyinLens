@@ -1,4 +1,4 @@
-# Glint ModelLab
+# PinyinLens ModelLab
 
 模型实验区。这里只做模型对比，不进入 App 安装包。
 
@@ -55,7 +55,7 @@ HF_HUB_OFFLINE=1 Tools/ModelLab/.venv/bin/python \
 词典候选与上下文重排：
 
 ```bash
-swift run --package-path Tools/GlintEval DictionaryChoices \
+swift run --package-path Tools/PinyinLensEval DictionaryChoices \
   --cases Tools/ModelLab/eval/context_cases.json \
   --output Tools/ModelLab/results/context-choices.json
 
@@ -82,15 +82,15 @@ python3 Tools/ModelLab/eval/run_context_rerank.py \
 在同一进程中加载 Hy-MT2 与 OPUS-MT，并按同一语料交错测试：
 
 ```bash
-swift build --package-path Tools/GlintEval \
+swift build --package-path Tools/PinyinLensEval \
   --product TranslationCompare
 
-GLINT_CT2_LIBRARY="$PWD/Resources/CTranslate2Runtime/bin/libglintct2.dylib" \
-  Tools/GlintEval/.build/debug/TranslationCompare \
+PINYINLENS_CT2_LIBRARY="$PWD/Resources/CTranslate2Runtime/bin/libpinyinlensct2.dylib" \
+  Tools/PinyinLensEval/.build/debug/TranslationCompare \
   --cases Tools/ModelLab/eval/cases.json \
-  --mlx "$HOME/Library/Application Support/Glint/plugins/mt-hy-mt2-1.8b/model" \
+  --mlx "$HOME/Library/Application Support/PinyinLens/plugins/mt-hy-mt2-1.8b/model" \
   --ct2 "$PWD/Resources/OnlineModels/mt-opus-zh-en/model" \
-  --metallib "$PWD/build/Build/Products/Debug/Glint.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib" \
+  --metallib "$PWD/build/Build/Products/Debug/PinyinLens.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib" \
   --rounds 3
 ```
 

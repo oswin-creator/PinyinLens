@@ -1,4 +1,4 @@
-# Glint Candidate Lab
+# PinyinLens Candidate Lab
 
 Research-only builder for a context-disambiguation candidate bank.
 
@@ -29,8 +29,8 @@ Build the research bank:
 ```bash
 python3 Tools/CandidateLab/build_candidate_bank.py \
   --cedict-gz /tmp/cedict_1_0_ts_utf-8_mdbg.txt.gz \
-  --ecdict-db "$HOME/Library/Application Support/Glint/plugins/dict-ecdict/ecdict_rank.sqlite3" \
-  --wiktionary-db "$HOME/Library/Application Support/Glint/plugins/dict-wiktionary-zh-en/dictionary.sqlite3" \
+  --ecdict-db "$HOME/Library/Application Support/PinyinLens/plugins/dict-ecdict/ecdict_rank.sqlite3" \
+  --wiktionary-db "$HOME/Library/Application Support/PinyinLens/plugins/dict-wiktionary-zh-en/dictionary.sqlite3" \
   --cases Tools/ModelLab/eval/context_cases.json \
   --output Tools/ModelLab/results/context-candidate-bank.json
 ```

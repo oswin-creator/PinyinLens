@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-icon_bundle="$PWD/App/Glint/AppIcon.icon"
+icon_bundle="$PWD/App/PinyinLens/AppIcon.icon"
 output="$PWD/Design/AppIcon-preview.png"
 icTool="$(dirname "$(xcode-select -p)")/Applications/Icon Composer.app/Contents/Executables/ictool"
 

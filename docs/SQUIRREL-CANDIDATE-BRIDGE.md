@@ -16,16 +16,16 @@ Accessibility 树只有一个 `AXTextArea`：
 
 因此标准 AX Reader 无法稳定读取鼠须管的当前高亮候选。
 
-Squirrel 随包提供 `librime-lua`。Glint 通过用户侧 Lua filter 从 Rime 引擎取得
+Squirrel 随包提供 `librime-lua`。PinyinLens 通过用户侧 Lua filter 从 Rime 引擎取得
 最终候选页和页内选中索引，再用一个只连接本机 Unix Domain Socket 的 helper
-把数据转交给 Glint。这不修改 Squirrel 官方仓库或
+把数据转交给 PinyinLens。这不修改 Squirrel 官方仓库或
 `/Library/Input Methods/Squirrel.app`。
 
 ## 数据流
 
 ```text
 Squirrel / librime-lua
-  └─ glint.candidate_bridge
+  └─ pinyinlens.candidate_bridge
        └─ RimeCandidateBridge relay
             └─ user-only Unix domain socket
                  └─ RimeCandidateBridgeReceiver
@@ -55,7 +55,7 @@ Squirrel / librime-lua
 
 1. 读取 Squirrel 共享配置和用户 `default.custom.yaml`，确定 `schema_list`。
 2. 与 `~/Library/Rime/build/*.schema.yaml` 取交集，只处理已启用且已编译方案。
-3. 预检所有目标 `.custom.yaml`；在每个文件末尾追加独立的 Glint 专属
+3. 预检所有目标 `.custom.yaml`；在每个文件末尾追加独立的 PinyinLens 专属
    `__patch:` 块，通过 `patch/+:` 合并 filter，不进入或改写用户现有 `patch:`。
 4. 比较目标内容，只写入真正变化的文件；已完整安装时直接返回，不重写或重新部署。
 5. 为现有文件保留首次安装前的字节级原件、权限和 SHA256；后续修复继续沿用该原件。
@@ -76,13 +76,13 @@ Squirrel / librime-lua
 未变化的目标不会被重写。安装后修改过的受管 helper、Lua 或 schema 配置不会被自动
 迁移覆盖；界面会要求手动处理。安装器自己创建后又被删除的文件可以安全补建。
 
-候选读取支持使用独立的 `assetVersion`，不与 Glint App 版本绑定。App 更新后，
+候选读取支持使用独立的 `assetVersion`，不与 PinyinLens App 版本绑定。App 更新后，
 只在已存在安装记录且资源版本或协议版本变化时自动迁移；仅修改 UI、
 词典或翻译功能不会触发插件重装。从未安装过候选读取支持的用户不会被自动写入
 Rime 配置。修改 Lua、relay 或桥接协议时必须增加该资源版本。迁移复用安装事务，
 复杂 YAML 会在写入前停止。
 
-Relay 只依赖独立的 `GlintRimeRelayCore` 协议包。修改 Reader、UI、词典、翻译或
+Relay 只依赖独立的 `PinyinLensRimeRelayCore` 协议包。修改 Reader、UI、词典、翻译或
 其他 App 源码时不得提升 Rime 资产版本；二进制因普通重建而产生字节差异也不视为
 协议升级。
 
@@ -93,7 +93,7 @@ Relay 只依赖独立的 `GlintRimeRelayCore` 协议包。修改 Reader、UI、�
 托管位置：
 
 ```text
-~/Library/Application Support/Glint/RimeCandidateSupport/
+~/Library/Application Support/PinyinLens/RimeCandidateSupport/
   ├── RimeCandidateBridge
   ├── install-manifest.json
   ├── pending-install-transaction.json   # 仅事务期间存在
@@ -101,7 +101,7 @@ Relay 只依赖独立的 `GlintRimeRelayCore` 协议包。修改 Reader、UI、�
   ├── Backups/<UUID>/
   └── .rime-install.lock
 
-~/Library/Rime/lua/glint/
+~/Library/Rime/lua/pinyinlens/
   ├── candidate_bridge.lua
   └── json.lua
 ```
@@ -119,11 +119,11 @@ inline filter list、anchor/alias、merge key 和 Rime `__include` 都不再单�
 阻止安装。安装器只在文件末尾追加：
 
 ```yaml
-# BEGIN GLINT RIME CANDIDATE BRIDGE
+# BEGIN PINYINLENS RIME CANDIDATE BRIDGE
 __patch:
   patch/+:
-    engine/filters/@before 0: lua_filter@*glint.candidate_bridge
-# END GLINT RIME CANDIDATE BRIDGE
+    engine/filters/@before 0: lua_filter@*pinyinlens.candidate_bridge
+# END PINYINLENS RIME CANDIDATE BRIDGE
 ```
 
 原有字节、注释和过滤器保持不变；卸载只删除这段受管条目。CRLF、重复 `patch`、
@@ -131,10 +131,10 @@ __patch:
 仍会停止自动安装，要求手动合并。
 
 “卸载”优先恢复 manifest 记录的原文件，删除安装器创建的受管文件，再重新部署。
-manifest 损坏时退回保守清理路径：只删除 Glint 专用 helper/Lua 路径，并只移除
+manifest 损坏时退回保守清理路径：只删除 PinyinLens 专用 helper/Lua 路径，并只移除
 完整、精确匹配的受管 filter 标记。
 如果安装后用户修改了受管文件，卸载会在写入前停止，避免覆盖用户的新配置。
-`RimeCandidateBridge` 和 `lua/glint/*.lua` 位于 Glint 专用路径，即使安装前已存在
+`RimeCandidateBridge` 和 `lua/pinyinlens/*.lua` 位于 PinyinLens 专用路径，即使安装前已存在
 旧研究版本，也会在卸载末尾作为托管组件移除，不能恢复成残留文件。
 
 无 manifest 的回退清理只移除完整、精确匹配的顶层 `__patch` 管理块，并兼容清理
@@ -142,7 +142,7 @@ manifest 损坏时退回保守清理路径：只删除 Glint 专用 helper/Lua �
 注释或空键。损坏、不完整或位置不正确的管理标记会停止操作。
 
 filter 识别按完整 YAML 标量比较，不使用子串。用户原先手动配置的同一个 filter
-不计入安装器所有权，卸载时保持原样；如果用户之后决定彻底移除 Glint，需要按手动
+不计入安装器所有权，卸载时保持原样；如果用户之后决定彻底移除 PinyinLens，需要按手动
 安装说明自行删除这一行。
 
 ## 启用方案选择
@@ -155,7 +155,7 @@ filter 识别按完整 YAML 标量比较，不使用子串。用户原先手动�
 2. 读取 `~/Library/Rime/default.custom.yaml` 中简单的 `schema_list:` 替换或
    `schema_list/+:` 追加，包括只包含 `schema` 字段的块式或 inline 列表。
 3. 与已编译 schema 求交集，并保持 Rime 配置顺序。
-4. 如果无法解析 `schema_list`，则使用用户已明确写入 Glint 受管标记的已编译
+4. 如果无法解析 `schema_list`，则使用用户已明确写入 PinyinLens 受管标记的已编译
    schema，允许应用内向导在用户粘贴配置后完成剩余安装。
 
 以下情况停止自动安装并要求手动配置：
@@ -177,7 +177,7 @@ filter 识别按完整 YAML 标量比较，不使用子串。用户原先手动�
 - 只有当前 TIS 输入源是 `im.rime.inputmethod.Squirrel` 时才使用该 Reader。
 - Apple 拼音、微信、豆包、讯飞、搜狗和未知输入法的 Reader 路由不变。
 - 候选文字只经过进程管道和用户专属 Socket，不写入 manifest、文件或 OSLog。
-- Glint 不读取输入框正文，不安装键盘事件监听，不截图。
+- PinyinLens 不读取输入框正文，不安装键盘事件监听，不截图。
 - 运行本机 Lua 扩大了输入法进程的信任边界，因此安装必须由用户显式确认并可
   完整卸载。
 
@@ -249,19 +249,19 @@ Release 产物还必须确认 `Contents/Helpers/RimeCandidateBridge` 和
 文件末尾追加独立受管块：
 
 ```yaml
-# BEGIN GLINT RIME CANDIDATE BRIDGE
+# BEGIN PINYINLENS RIME CANDIDATE BRIDGE
 __patch:
   patch/+:
-    engine/filters/@before 0: lua_filter@*glint.candidate_bridge
-# END GLINT RIME CANDIDATE BRIDGE
+    engine/filters/@before 0: lua_filter@*pinyinlens.candidate_bridge
+# END PINYINLENS RIME CANDIDATE BRIDGE
 ```
 
 App 内的资源位于：
 
 ```text
-Glint.app/Contents/Helpers/RimeCandidateBridge
-Glint.app/Contents/Resources/RimeCandidateBridge/candidate_bridge.lua
-Glint.app/Contents/Resources/RimeCandidateBridge/json.lua
+PinyinLens.app/Contents/Helpers/RimeCandidateBridge
+PinyinLens.app/Contents/Resources/RimeCandidateBridge/candidate_bridge.lua
+PinyinLens.app/Contents/Resources/RimeCandidateBridge/json.lua
 ```
 
 开发人员也可以从 `Tools/RimeCandidateLab` 构建并手动复制。保存配置后运行：

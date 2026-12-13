@@ -1,0 +1,871 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05B652FAE0D94400F742AC94 /* LaunchAtLoginController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893246F498DDF349D5AE8EC5 /* LaunchAtLoginController.swift */; };
+		06B0E91EF46052349005C9CC /* json.lua in CopyFiles */ = {isa = PBXBuildFile; fileRef = C1FB1C729AF8FF0F64108B6C /* json.lua */; };
+		07A80F4D29DBA4BC3C3F9D46 /* AXCandidateProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6514ECA2A2F0E7C1904793B5 /* AXCandidateProbe.swift */; };
+		0959FEFA2FCB6C6BA270B874 /* candidate_bridge.lua in CopyFiles */ = {isa = PBXBuildFile; fileRef = FA3FF0FC15F783E857D9E954 /* candidate_bridge.lua */; };
+		19445B1205B5919BD90CCA11 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 6BC88C56A0DFF8B53A7AC9F4 /* LICENSE */; };
+		1F92961AC45240CE11763E39 /* TranslationLanguageCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DC192DA1804B5493CBA23B /* TranslationLanguageCoordinator.swift */; };
+		240A9374F49C0D359875C467 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E490E56BDA6E5667A15CB925 /* AppIcon.icon */; };
+		2AD6BD73DD5474E671B99B93 /* PinyinLensUI in Frameworks */ = {isa = PBXBuildFile; productRef = C2D78D41B4017D97B64459AB /* PinyinLensUI */; };
+		2E44E776626665FB371837BD /* PinyinLensInference in Frameworks */ = {isa = PBXBuildFile; productRef = 01F46D6931ADDD7755E7FB07 /* PinyinLensInference */; };
+		31C1318A16F670D8BE434B7E /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74618E6EBED8D0E1423FDC41 /* main.swift */; };
+		35985343F40F05FD5B26B245 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DE1EC9C24BF2B0CC6571353 /* main.swift */; };
+		3E856291671195E63EC52D47 /* AppDelegate+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C6BD2EAB8D9BA15A4EE989 /* AppDelegate+Permissions.swift */; };
+		49BFB8F0B3F267E6588F0AFA /* dict-cedict in Resources */ = {isa = PBXBuildFile; fileRef = A7A34CA412898E7B01F4D224 /* dict-cedict */; };
+		4AB531CA015BC596556E2D04 /* HUDEventCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB3B95222424260DD706371 /* HUDEventCoordinator.swift */; };
+		532161FD1C30B2E3E380FB85 /* PinyinLensRimeRelayCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8692A104840E2A6217EC5FB0 /* PinyinLensRimeRelayCore */; };
+		54743843E51B9325CA11E0BC /* catalog.json in Resources */ = {isa = PBXBuildFile; fileRef = 40DC5BB07F7F380744850129 /* catalog.json */; };
+		5FDF80DE4855E12EF85532AD /* AppWindowActionContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8215E4157FF37CBD9B3DB465 /* AppWindowActionContext.swift */; };
+		62F9ABDA3F9EFC3F5652AEE2 /* PinyinLensMac in Frameworks */ = {isa = PBXBuildFile; productRef = 72D0AFA993629C4EAA56BE9D /* PinyinLensMac */; };
+		65269AF933C637D05D863D96 /* PinyinLensCore in Frameworks */ = {isa = PBXBuildFile; productRef = 80C2FA5D2EF2117179FBF9C9 /* PinyinLensCore */; };
+		679E39345A8101D3AF061195 /* PinyinLensPlugins in Frameworks */ = {isa = PBXBuildFile; productRef = C7EBAC1EDE90587246A94716 /* PinyinLensPlugins */; };
+		688C461630D973D94CC0A397 /* PinyinLensPlugins in Frameworks */ = {isa = PBXBuildFile; productRef = 92F74DBD779EA140D33543C6 /* PinyinLensPlugins */; };
+		6B0F54978AA11F9600387D11 /* AppDelegate+Monitoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11D2FFF3AC508A9FEDEE6EE /* AppDelegate+Monitoring.swift */; };
+		70316F07022D68A53D20D4D5 /* PinyinLensDictionary in Frameworks */ = {isa = PBXBuildFile; productRef = 2CFE7F1B5F0F6E66CF76C23D /* PinyinLensDictionary */; };
+		75E6488BAB193F2067215473 /* PinyinLensCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0B97835AAD81C7E113555A2F /* PinyinLensCore */; };
+		7B6C634461161E45D9C3C4E1 /* CTranslate2Runtime in Resources */ = {isa = PBXBuildFile; fileRef = AC4AEBB78C3DF5DFBC1A756E /* CTranslate2Runtime */; };
+		84EACE8117D56538AAC31C29 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D065B8DF04AA48AF173B7F /* AppDelegate.swift */; };
+		8DEAB8B1D4C3D279DCE4225D /* DictionaryPluginLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 016ECD0138C480F96485AD00 /* DictionaryPluginLoader.swift */; };
+		9CAC26378FC3E31869E026B7 /* RimeCandidateBridge in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 10BADCAAC82146BB28C39FAE /* RimeCandidateBridge */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A3AC304C4B21E665C50F2395 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 4DA28DB50C70CD19083FF20A /* Sparkle */; };
+		B45C93D795A51B14584EFE49 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5A0369258543CB6F413D4DA7 /* Assets.xcassets */; };
+		B5761EE4BE4345E5F9BB2D07 /* dict-ecdict in Resources */ = {isa = PBXBuildFile; fileRef = FE40F064287B32C24FCFAF8B /* dict-ecdict */; };
+		BA31A148AFC02EB72168BBC9 /* PinyinLensDictionary in Frameworks */ = {isa = PBXBuildFile; productRef = 90753155C388D06DBB26231B /* PinyinLensDictionary */; };
+		CBB7ABAC9574269331C48681 /* BundledPluginResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30B7A0E51C33E1D3C9026FE6 /* BundledPluginResources.swift */; };
+		DF7580F41EDBAF89ACE78D0D /* AppWindowPreferencesContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC32C4B9201EE9968D29392 /* AppWindowPreferencesContext.swift */; };
+		E0E59458EF5C53055BEC4AF6 /* SelfCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = E043B46F8BA07AC75FA0EF9D /* SelfCheck.swift */; };
+		EF9F3C6D1ED024B5D5449B64 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE38717AF9A636E78E894411 /* AppEnvironment.swift */; };
+		F3B9FC95CF4A22B5D15E797A /* AppDelegate+Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D69CC27BEFF80D04641350D2 /* AppDelegate+Updates.swift */; };
+		F4898E70F2802DC359AD3987 /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A6D1F3DFDA5610CFA7E3759 /* Diagnostics.swift */; };
+		FBB6631B29DF8314264A675C /* AppDelegate+StatusItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3857E583EEFFBC2FF77BF165 /* AppDelegate+StatusItem.swift */; };
+		FC3929281385AF16DEEED4F9 /* AppSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D559ECF4514D653D60982C /* AppSmokeTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D8882A28EDBBE3106FEF2CDE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 16202C2FD2E3612F9A302B1C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3E55C6B1E7429251BE6B03B8;
+			remoteInfo = RimeCandidateBridge;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CC64762E99E15378B44D85AC /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = RimeCandidateBridge;
+			dstSubfolderSpec = 7;
+			files = (
+				0959FEFA2FCB6C6BA270B874 /* candidate_bridge.lua in CopyFiles */,
+				06B0E91EF46052349005C9CC /* json.lua in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E19AD3E973B1AC9960888D22 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				9CAC26378FC3E31869E026B7 /* RimeCandidateBridge in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		016ECD0138C480F96485AD00 /* DictionaryPluginLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryPluginLoader.swift; sourceTree = "<group>"; };
+		0A6D1F3DFDA5610CFA7E3759 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
+		10BADCAAC82146BB28C39FAE /* RimeCandidateBridge */ = {isa = PBXFileReference; includeInIndex = 0; path = RimeCandidateBridge; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AC32C4B9201EE9968D29392 /* AppWindowPreferencesContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowPreferencesContext.swift; sourceTree = "<group>"; };
+		1DE1EC9C24BF2B0CC6571353 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		30B7A0E51C33E1D3C9026FE6 /* BundledPluginResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledPluginResources.swift; sourceTree = "<group>"; };
+		3857E583EEFFBC2FF77BF165 /* AppDelegate+StatusItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+StatusItem.swift"; sourceTree = "<group>"; };
+		40DC192DA1804B5493CBA23B /* TranslationLanguageCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLanguageCoordinator.swift; sourceTree = "<group>"; };
+		40DC5BB07F7F380744850129 /* catalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.json; sourceTree = "<group>"; };
+		4D93217DC828B65C1497538E /* PinyinLensRimeRelayCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensRimeRelayCore; path = Packages/PinyinLensRimeRelayCore; sourceTree = SOURCE_ROOT; };
+		5A0369258543CB6F413D4DA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5DB3B95222424260DD706371 /* HUDEventCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HUDEventCoordinator.swift; sourceTree = "<group>"; };
+		6514ECA2A2F0E7C1904793B5 /* AXCandidateProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AXCandidateProbe.swift; sourceTree = "<group>"; };
+		6BC88C56A0DFF8B53A7AC9F4 /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		74618E6EBED8D0E1423FDC41 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		80432DA8C60A7A6A7F4BAB78 /* PinyinLensUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensUI; path = Packages/PinyinLensUI; sourceTree = SOURCE_ROOT; };
+		8215E4157FF37CBD9B3DB465 /* AppWindowActionContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWindowActionContext.swift; sourceTree = "<group>"; };
+		893246F498DDF349D5AE8EC5 /* LaunchAtLoginController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginController.swift; sourceTree = "<group>"; };
+		A03EDBF02841D27B7A3837F2 /* PinyinLensPlugins */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensPlugins; path = Packages/PinyinLensPlugins; sourceTree = SOURCE_ROOT; };
+		A7A34CA412898E7B01F4D224 /* dict-cedict */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "dict-cedict"; path = "Resources/Plugins/dict-cedict"; sourceTree = SOURCE_ROOT; };
+		AC4AEBB78C3DF5DFBC1A756E /* CTranslate2Runtime */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CTranslate2Runtime; path = Resources/CTranslate2Runtime; sourceTree = SOURCE_ROOT; };
+		BE38717AF9A636E78E894411 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
+		C1AFF16FCD73965689517479 /* PinyinLens.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PinyinLens.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1FB1C729AF8FF0F64108B6C /* json.lua */ = {isa = PBXFileReference; path = json.lua; sourceTree = "<group>"; };
+		C7D559ECF4514D653D60982C /* AppSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSmokeTests.swift; sourceTree = "<group>"; };
+		C90162BF5DA50A7C3BC0E4B8 /* PinyinLensCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensCore; path = Packages/PinyinLensCore; sourceTree = SOURCE_ROOT; };
+		D0A971798326DAB1F4BE48CB /* PinyinLensTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PinyinLensTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D69CC27BEFF80D04641350D2 /* AppDelegate+Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Updates.swift"; sourceTree = "<group>"; };
+		DDEAFE6BE75205C45B6DB833 /* PinyinLensMac */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensMac; path = Packages/PinyinLensMac; sourceTree = SOURCE_ROOT; };
+		E043B46F8BA07AC75FA0EF9D /* SelfCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfCheck.swift; sourceTree = "<group>"; };
+		E0C6BD2EAB8D9BA15A4EE989 /* AppDelegate+Permissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Permissions.swift"; sourceTree = "<group>"; };
+		E11D2FFF3AC508A9FEDEE6EE /* AppDelegate+Monitoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+Monitoring.swift"; sourceTree = "<group>"; };
+		E490E56BDA6E5667A15CB925 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		E91FC82EBF7CD3F5906E22DD /* PinyinLensInference */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensInference; path = Packages/PinyinLensInference; sourceTree = SOURCE_ROOT; };
+		F613BCD3092D3833B2A58612 /* PinyinLensDictionary */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PinyinLensDictionary; path = Packages/PinyinLensDictionary; sourceTree = SOURCE_ROOT; };
+		F6D065B8DF04AA48AF173B7F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		FA3FF0FC15F783E857D9E954 /* candidate_bridge.lua */ = {isa = PBXFileReference; path = candidate_bridge.lua; sourceTree = "<group>"; };
+		FE40F064287B32C24FCFAF8B /* dict-ecdict */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "dict-ecdict"; path = "Resources/Plugins/dict-ecdict"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		47CF40015C1D6145C61B70D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3AC304C4B21E665C50F2395 /* Sparkle in Frameworks */,
+				75E6488BAB193F2067215473 /* PinyinLensCore in Frameworks */,
+				62F9ABDA3F9EFC3F5652AEE2 /* PinyinLensMac in Frameworks */,
+				70316F07022D68A53D20D4D5 /* PinyinLensDictionary in Frameworks */,
+				2E44E776626665FB371837BD /* PinyinLensInference in Frameworks */,
+				688C461630D973D94CC0A397 /* PinyinLensPlugins in Frameworks */,
+				2AD6BD73DD5474E671B99B93 /* PinyinLensUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A47E66167A4BE523D651CF72 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				65269AF933C637D05D863D96 /* PinyinLensCore in Frameworks */,
+				BA31A148AFC02EB72168BBC9 /* PinyinLensDictionary in Frameworks */,
+				679E39345A8101D3AF061195 /* PinyinLensPlugins in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0D8CF82B635C9A6784BB92D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				532161FD1C30B2E3E380FB85 /* PinyinLensRimeRelayCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		049AD931512CAA5A75C79791 /* RimeCandidateBridge */ = {
+			isa = PBXGroup;
+			children = (
+				1DE1EC9C24BF2B0CC6571353 /* main.swift */,
+			);
+			path = RimeCandidateBridge;
+			sourceTree = "<group>";
+		};
+		06398CD9CFE1DA114F645D02 /* pinyinlens */ = {
+			isa = PBXGroup;
+			children = (
+				FA3FF0FC15F783E857D9E954 /* candidate_bridge.lua */,
+				C1FB1C729AF8FF0F64108B6C /* json.lua */,
+			);
+			path = pinyinlens;
+			sourceTree = "<group>";
+		};
+		09651FDE7AEEBEFA499F7AE6 /* PinyinLens */ = {
+			isa = PBXGroup;
+			children = (
+				F6D065B8DF04AA48AF173B7F /* AppDelegate.swift */,
+				E11D2FFF3AC508A9FEDEE6EE /* AppDelegate+Monitoring.swift */,
+				E0C6BD2EAB8D9BA15A4EE989 /* AppDelegate+Permissions.swift */,
+				3857E583EEFFBC2FF77BF165 /* AppDelegate+StatusItem.swift */,
+				D69CC27BEFF80D04641350D2 /* AppDelegate+Updates.swift */,
+				BE38717AF9A636E78E894411 /* AppEnvironment.swift */,
+				E490E56BDA6E5667A15CB925 /* AppIcon.icon */,
+				8215E4157FF37CBD9B3DB465 /* AppWindowActionContext.swift */,
+				1AC32C4B9201EE9968D29392 /* AppWindowPreferencesContext.swift */,
+				5A0369258543CB6F413D4DA7 /* Assets.xcassets */,
+				6514ECA2A2F0E7C1904793B5 /* AXCandidateProbe.swift */,
+				30B7A0E51C33E1D3C9026FE6 /* BundledPluginResources.swift */,
+				0A6D1F3DFDA5610CFA7E3759 /* Diagnostics.swift */,
+				016ECD0138C480F96485AD00 /* DictionaryPluginLoader.swift */,
+				5DB3B95222424260DD706371 /* HUDEventCoordinator.swift */,
+				893246F498DDF349D5AE8EC5 /* LaunchAtLoginController.swift */,
+				74618E6EBED8D0E1423FDC41 /* main.swift */,
+				E043B46F8BA07AC75FA0EF9D /* SelfCheck.swift */,
+				40DC192DA1804B5493CBA23B /* TranslationLanguageCoordinator.swift */,
+			);
+			path = PinyinLens;
+			sourceTree = "<group>";
+		};
+		26EF10B2470F64B87BB01F89 /* Plugins */ = {
+			isa = PBXGroup;
+			children = (
+				A7A34CA412898E7B01F4D224 /* dict-cedict */,
+				FE40F064287B32C24FCFAF8B /* dict-ecdict */,
+			);
+			path = Plugins;
+			sourceTree = "<group>";
+		};
+		4A51352ADD4D5F7DE184DDA8 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C90162BF5DA50A7C3BC0E4B8 /* PinyinLensCore */,
+				F613BCD3092D3833B2A58612 /* PinyinLensDictionary */,
+				E91FC82EBF7CD3F5906E22DD /* PinyinLensInference */,
+				DDEAFE6BE75205C45B6DB833 /* PinyinLensMac */,
+				A03EDBF02841D27B7A3837F2 /* PinyinLensPlugins */,
+				4D93217DC828B65C1497538E /* PinyinLensRimeRelayCore */,
+				80432DA8C60A7A6A7F4BAB78 /* PinyinLensUI */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		5301D23BD2E7B8912E8F153B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C1AFF16FCD73965689517479 /* PinyinLens.app */,
+				D0A971798326DAB1F4BE48CB /* PinyinLensTests.xctest */,
+				10BADCAAC82146BB28C39FAE /* RimeCandidateBridge */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		54C37B8AE87F2D9B80F2D147 /* PinyinLensTests */ = {
+			isa = PBXGroup;
+			children = (
+				C7D559ECF4514D653D60982C /* AppSmokeTests.swift */,
+			);
+			path = PinyinLensTests;
+			sourceTree = "<group>";
+		};
+		62C4142CB10B50AA2336D590 /* lua */ = {
+			isa = PBXGroup;
+			children = (
+				06398CD9CFE1DA114F645D02 /* pinyinlens */,
+			);
+			path = lua;
+			sourceTree = "<group>";
+		};
+		6C61C2AE8C83EDCEF9F55142 /* rime */ = {
+			isa = PBXGroup;
+			children = (
+				62C4142CB10B50AA2336D590 /* lua */,
+			);
+			path = rime;
+			sourceTree = "<group>";
+		};
+		8DB4E2CF236EFCB9F237B772 /* Tools */ = {
+			isa = PBXGroup;
+			children = (
+				EFE377697707CC9BFBBC40EA /* RimeCandidateLab */,
+			);
+			path = Tools;
+			sourceTree = "<group>";
+		};
+		9103228797D33818BA27E030 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				049AD931512CAA5A75C79791 /* RimeCandidateBridge */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		9F2B1DB0A3753B7F21454FF1 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				40DC5BB07F7F380744850129 /* catalog.json */,
+				AC4AEBB78C3DF5DFBC1A756E /* CTranslate2Runtime */,
+				26EF10B2470F64B87BB01F89 /* Plugins */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D58B596F67296E345F1789E9 = {
+			isa = PBXGroup;
+			children = (
+				6BC88C56A0DFF8B53A7AC9F4 /* LICENSE */,
+				E97FCDB568EBF3F44F05653D /* App */,
+				4A51352ADD4D5F7DE184DDA8 /* Packages */,
+				9F2B1DB0A3753B7F21454FF1 /* Resources */,
+				8DB4E2CF236EFCB9F237B772 /* Tools */,
+				5301D23BD2E7B8912E8F153B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E97FCDB568EBF3F44F05653D /* App */ = {
+			isa = PBXGroup;
+			children = (
+				09651FDE7AEEBEFA499F7AE6 /* PinyinLens */,
+				54C37B8AE87F2D9B80F2D147 /* PinyinLensTests */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EFE377697707CC9BFBBC40EA /* RimeCandidateLab */ = {
+			isa = PBXGroup;
+			children = (
+				6C61C2AE8C83EDCEF9F55142 /* rime */,
+				9103228797D33818BA27E030 /* Sources */,
+			);
+			path = RimeCandidateLab;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3E55C6B1E7429251BE6B03B8 /* RimeCandidateBridge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 639DBAE219F3CE14BB028E1D /* Build configuration list for PBXNativeTarget "RimeCandidateBridge" */;
+			buildPhases = (
+				CA8D5BFC67617B751BF13E59 /* Sources */,
+				C0D8CF82B635C9A6784BB92D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RimeCandidateBridge;
+			packageProductDependencies = (
+				8692A104840E2A6217EC5FB0 /* PinyinLensRimeRelayCore */,
+			);
+			productName = RimeCandidateBridge;
+			productReference = 10BADCAAC82146BB28C39FAE /* RimeCandidateBridge */;
+			productType = "com.apple.product-type.tool";
+		};
+		AA0557A70A5257967DA1D952 /* PinyinLens */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A50A9841784EE73039207DB5 /* Build configuration list for PBXNativeTarget "PinyinLens" */;
+			buildPhases = (
+				D1FAC362C836EFE52B817F7C /* Sources */,
+				AC64FA1591A35E847747C8DA /* Resources */,
+				CC64762E99E15378B44D85AC /* CopyFiles */,
+				47CF40015C1D6145C61B70D3 /* Frameworks */,
+				E19AD3E973B1AC9960888D22 /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C629B38F64B820CA1617BCEE /* PBXTargetDependency */,
+			);
+			name = PinyinLens;
+			packageProductDependencies = (
+				4DA28DB50C70CD19083FF20A /* Sparkle */,
+				0B97835AAD81C7E113555A2F /* PinyinLensCore */,
+				72D0AFA993629C4EAA56BE9D /* PinyinLensMac */,
+				2CFE7F1B5F0F6E66CF76C23D /* PinyinLensDictionary */,
+				01F46D6931ADDD7755E7FB07 /* PinyinLensInference */,
+				92F74DBD779EA140D33543C6 /* PinyinLensPlugins */,
+				C2D78D41B4017D97B64459AB /* PinyinLensUI */,
+			);
+			productName = PinyinLens;
+			productReference = C1AFF16FCD73965689517479 /* PinyinLens.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D114BA2652C600F093175282 /* PinyinLensTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE663A014ECAE53BD9BA64FE /* Build configuration list for PBXNativeTarget "PinyinLensTests" */;
+			buildPhases = (
+				0FDCCD1D72E67301A3690082 /* Sources */,
+				A47E66167A4BE523D651CF72 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PinyinLensTests;
+			packageProductDependencies = (
+				80C2FA5D2EF2117179FBF9C9 /* PinyinLensCore */,
+				90753155C388D06DBB26231B /* PinyinLensDictionary */,
+				C7EBAC1EDE90587246A94716 /* PinyinLensPlugins */,
+			);
+			productName = PinyinLensTests;
+			productReference = D0A971798326DAB1F4BE48CB /* PinyinLensTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		16202C2FD2E3612F9A302B1C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					3E55C6B1E7429251BE6B03B8 = {
+						ProvisioningStyle = Automatic;
+					};
+					AA0557A70A5257967DA1D952 = {
+						ProvisioningStyle = Automatic;
+					};
+					D114BA2652C600F093175282 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1ADAF039D4DF6294D579A132 /* Build configuration list for PBXProject "PinyinLens" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = D58B596F67296E345F1789E9;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F974B262F766F1E347D75275 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				2E6EA39318F7093FAEF4BFA5 /* XCLocalSwiftPackageReference "Packages/PinyinLensCore" */,
+				6780BCC718EBFA670FC41773 /* XCLocalSwiftPackageReference "Packages/PinyinLensDictionary" */,
+				770AE469025FBED92C1A3661 /* XCLocalSwiftPackageReference "Packages/PinyinLensInference" */,
+				7C7137A14081EBE5A639A6DE /* XCLocalSwiftPackageReference "Packages/PinyinLensMac" */,
+				2D8CDB9F1FD4C4771C4E5297 /* XCLocalSwiftPackageReference "Packages/PinyinLensPlugins" */,
+				066DD7B559B5D729DD1C8D0B /* XCLocalSwiftPackageReference "Packages/PinyinLensRimeRelayCore" */,
+				A7D7F463FCA9AE589821B07E /* XCLocalSwiftPackageReference "Packages/PinyinLensUI" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5301D23BD2E7B8912E8F153B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA0557A70A5257967DA1D952 /* PinyinLens */,
+				3E55C6B1E7429251BE6B03B8 /* RimeCandidateBridge */,
+				D114BA2652C600F093175282 /* PinyinLensTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AC64FA1591A35E847747C8DA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				240A9374F49C0D359875C467 /* AppIcon.icon in Resources */,
+				B45C93D795A51B14584EFE49 /* Assets.xcassets in Resources */,
+				7B6C634461161E45D9C3C4E1 /* CTranslate2Runtime in Resources */,
+				19445B1205B5919BD90CCA11 /* LICENSE in Resources */,
+				54743843E51B9325CA11E0BC /* catalog.json in Resources */,
+				49BFB8F0B3F267E6588F0AFA /* dict-cedict in Resources */,
+				B5761EE4BE4345E5F9BB2D07 /* dict-ecdict in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0FDCCD1D72E67301A3690082 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FC3929281385AF16DEEED4F9 /* AppSmokeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CA8D5BFC67617B751BF13E59 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35985343F40F05FD5B26B245 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D1FAC362C836EFE52B817F7C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				07A80F4D29DBA4BC3C3F9D46 /* AXCandidateProbe.swift in Sources */,
+				6B0F54978AA11F9600387D11 /* AppDelegate+Monitoring.swift in Sources */,
+				3E856291671195E63EC52D47 /* AppDelegate+Permissions.swift in Sources */,
+				FBB6631B29DF8314264A675C /* AppDelegate+StatusItem.swift in Sources */,
+				F3B9FC95CF4A22B5D15E797A /* AppDelegate+Updates.swift in Sources */,
+				84EACE8117D56538AAC31C29 /* AppDelegate.swift in Sources */,
+				EF9F3C6D1ED024B5D5449B64 /* AppEnvironment.swift in Sources */,
+				5FDF80DE4855E12EF85532AD /* AppWindowActionContext.swift in Sources */,
+				DF7580F41EDBAF89ACE78D0D /* AppWindowPreferencesContext.swift in Sources */,
+				CBB7ABAC9574269331C48681 /* BundledPluginResources.swift in Sources */,
+				F4898E70F2802DC359AD3987 /* Diagnostics.swift in Sources */,
+				8DEAB8B1D4C3D279DCE4225D /* DictionaryPluginLoader.swift in Sources */,
+				4AB531CA015BC596556E2D04 /* HUDEventCoordinator.swift in Sources */,
+				05B652FAE0D94400F742AC94 /* LaunchAtLoginController.swift in Sources */,
+				E0E59458EF5C53055BEC4AF6 /* SelfCheck.swift in Sources */,
+				1F92961AC45240CE11763E39 /* TranslationLanguageCoordinator.swift in Sources */,
+				31C1318A16F670D8BE434B7E /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C629B38F64B820CA1617BCEE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3E55C6B1E7429251BE6B03B8 /* RimeCandidateBridge */;
+			targetProxy = D8882A28EDBBE3106FEF2CDE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		060FC664918D8DD46ED147E0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
+				CODE_SIGN_ENTITLEMENTS = App/PinyinLens/PinyinLens.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 31;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/PinyinLens/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.pinyinlens;
+				PRODUCT_NAME = PinyinLens;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		063DAB569D5F36F20394D4C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR = all;
+				CODE_SIGN_ENTITLEMENTS = App/PinyinLens/PinyinLens.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 31;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/PinyinLens/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.pinyinlens;
+				PRODUCT_NAME = PinyinLens;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		150A93F80AB56377F4BCE0CE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.RimeCandidateBridge;
+				PRODUCT_NAME = RimeCandidateBridge;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		15D3B607D6158D6C1395903B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.RimeCandidateBridge;
+				PRODUCT_NAME = RimeCandidateBridge;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		37A961663BEE32ACFFD94BCE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		81B4DC03C7F879E59123CC17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.pinyinlens.tests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		DD7AF2E3CA1F56CFF85C3EA7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		EDFC1A1E8150418E201A7475 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.local.pinyinlens.tests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1ADAF039D4DF6294D579A132 /* Build configuration list for PBXProject "PinyinLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DD7AF2E3CA1F56CFF85C3EA7 /* Debug */,
+				37A961663BEE32ACFFD94BCE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		639DBAE219F3CE14BB028E1D /* Build configuration list for PBXNativeTarget "RimeCandidateBridge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				15D3B607D6158D6C1395903B /* Debug */,
+				150A93F80AB56377F4BCE0CE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A50A9841784EE73039207DB5 /* Build configuration list for PBXNativeTarget "PinyinLens" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				060FC664918D8DD46ED147E0 /* Debug */,
+				063DAB569D5F36F20394D4C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FE663A014ECAE53BD9BA64FE /* Build configuration list for PBXNativeTarget "PinyinLensTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				81B4DC03C7F879E59123CC17 /* Debug */,
+				EDFC1A1E8150418E201A7475 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		066DD7B559B5D729DD1C8D0B /* XCLocalSwiftPackageReference "Packages/PinyinLensRimeRelayCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensRimeRelayCore;
+		};
+		2D8CDB9F1FD4C4771C4E5297 /* XCLocalSwiftPackageReference "Packages/PinyinLensPlugins" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensPlugins;
+		};
+		2E6EA39318F7093FAEF4BFA5 /* XCLocalSwiftPackageReference "Packages/PinyinLensCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensCore;
+		};
+		6780BCC718EBFA670FC41773 /* XCLocalSwiftPackageReference "Packages/PinyinLensDictionary" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensDictionary;
+		};
+		770AE469025FBED92C1A3661 /* XCLocalSwiftPackageReference "Packages/PinyinLensInference" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensInference;
+		};
+		7C7137A14081EBE5A639A6DE /* XCLocalSwiftPackageReference "Packages/PinyinLensMac" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensMac;
+		};
+		A7D7F463FCA9AE589821B07E /* XCLocalSwiftPackageReference "Packages/PinyinLensUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PinyinLensUI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F974B262F766F1E347D75275 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		01F46D6931ADDD7755E7FB07 /* PinyinLensInference */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensInference;
+		};
+		0B97835AAD81C7E113555A2F /* PinyinLensCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensCore;
+		};
+		2CFE7F1B5F0F6E66CF76C23D /* PinyinLensDictionary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensDictionary;
+		};
+		4DA28DB50C70CD19083FF20A /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F974B262F766F1E347D75275 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+		72D0AFA993629C4EAA56BE9D /* PinyinLensMac */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensMac;
+		};
+		80C2FA5D2EF2117179FBF9C9 /* PinyinLensCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensCore;
+		};
+		8692A104840E2A6217EC5FB0 /* PinyinLensRimeRelayCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensRimeRelayCore;
+		};
+		90753155C388D06DBB26231B /* PinyinLensDictionary */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensDictionary;
+		};
+		92F74DBD779EA140D33543C6 /* PinyinLensPlugins */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensPlugins;
+		};
+		C2D78D41B4017D97B64459AB /* PinyinLensUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensUI;
+		};
+		C7EBAC1EDE90587246A94716 /* PinyinLensPlugins */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PinyinLensPlugins;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 16202C2FD2E3612F9A302B1C /* Project object */;
+}

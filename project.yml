@@ -1,4 +1,4 @@
-name: Glint
+name: PinyinLens
 
 options:
   bundleIdPrefix: com.local
@@ -26,30 +26,30 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     exactVersion: 2.10.1
-  GlintCore:
-    path: Packages/GlintCore
-  GlintRimeRelayCore:
-    path: Packages/GlintRimeRelayCore
-  GlintMac:
-    path: Packages/GlintMac
-  GlintDictionary:
-    path: Packages/GlintDictionary
-  GlintInference:
-    path: Packages/GlintInference
-  GlintPlugins:
-    path: Packages/GlintPlugins
-  GlintUI:
-    path: Packages/GlintUI
+  PinyinLensCore:
+    path: Packages/PinyinLensCore
+  PinyinLensRimeRelayCore:
+    path: Packages/PinyinLensRimeRelayCore
+  PinyinLensMac:
+    path: Packages/PinyinLensMac
+  PinyinLensDictionary:
+    path: Packages/PinyinLensDictionary
+  PinyinLensInference:
+    path: Packages/PinyinLensInference
+  PinyinLensPlugins:
+    path: Packages/PinyinLensPlugins
+  PinyinLensUI:
+    path: Packages/PinyinLensUI
 
 targets:
-  Glint:
+  PinyinLens:
     type: application
     platform: macOS
     sources:
-      - path: App/Glint
+      - path: App/PinyinLens
         excludes:
           - Info.plist
-          - Glint.entitlements
+          - PinyinLens.entitlements
       - path: LICENSE
         buildPhase: resources
       - path: Resources/catalog.json
@@ -63,18 +63,18 @@ targets:
       - path: Resources/CTranslate2Runtime
         buildPhase: resources
         type: folder
-      - path: Tools/RimeCandidateLab/rime/lua/glint/candidate_bridge.lua
+      - path: Tools/RimeCandidateLab/rime/lua/pinyinlens/candidate_bridge.lua
         buildPhase:
           copyFiles:
             destination: resources
             subpath: RimeCandidateBridge
-      - path: Tools/RimeCandidateLab/rime/lua/glint/json.lua
+      - path: Tools/RimeCandidateLab/rime/lua/pinyinlens/json.lua
         buildPhase:
           copyFiles:
             destination: resources
             subpath: RimeCandidateBridge
     info:
-      path: App/Glint/Info.plist
+      path: App/PinyinLens/Info.plist
       properties:
         CFBundleDisplayName: PinyinLens
         SUFeedURL: https://github.com/oswin-creator/PinyinLens/releases/download/updates/appcast.xml
@@ -85,33 +85,33 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
     entitlements:
-      path: App/Glint/Glint.entitlements
+      path: App/PinyinLens/PinyinLens.entitlements
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.glint
-        PRODUCT_NAME: Glint
-        MARKETING_VERSION: "0.9.0"
-        CURRENT_PROJECT_VERSION: "30"
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.pinyinlens
+        PRODUCT_NAME: PinyinLens
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "31"
         GENERATE_INFOPLIST_FILE: NO
-        CODE_SIGN_ENTITLEMENTS: App/Glint/Glint.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/PinyinLens/PinyinLens.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_STANDALONE_ICON_BEHAVIOR: all
     dependencies:
       - package: Sparkle
         product: Sparkle
         embed: false
-      - package: GlintCore
-        product: GlintCore
-      - package: GlintMac
-        product: GlintMac
-      - package: GlintDictionary
-        product: GlintDictionary
-      - package: GlintInference
-        product: GlintInference
-      - package: GlintPlugins
-        product: GlintPlugins
-      - package: GlintUI
-        product: GlintUI
+      - package: PinyinLensCore
+        product: PinyinLensCore
+      - package: PinyinLensMac
+        product: PinyinLensMac
+      - package: PinyinLensDictionary
+        product: PinyinLensDictionary
+      - package: PinyinLensInference
+        product: PinyinLensInference
+      - package: PinyinLensPlugins
+        product: PinyinLensPlugins
+      - package: PinyinLensUI
+        product: PinyinLensUI
       - target: RimeCandidateBridge
         embed: true
         copy:
@@ -123,37 +123,37 @@ targets:
     sources:
       - path: Tools/RimeCandidateLab/Sources/RimeCandidateBridge
     dependencies:
-      - package: GlintRimeRelayCore
-        product: GlintRimeRelayCore
+      - package: PinyinLensRimeRelayCore
+        product: PinyinLensRimeRelayCore
     settings:
       base:
         PRODUCT_NAME: RimeCandidateBridge
 
-  GlintTests:
+  PinyinLensTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: App/GlintTests
+      - path: App/PinyinLensTests
     dependencies:
-      - package: GlintCore
-        product: GlintCore
-      - package: GlintDictionary
-        product: GlintDictionary
-      - package: GlintPlugins
-        product: GlintPlugins
+      - package: PinyinLensCore
+        product: PinyinLensCore
+      - package: PinyinLensDictionary
+        product: PinyinLensDictionary
+      - package: PinyinLensPlugins
+        product: PinyinLensPlugins
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.local.glint.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.pinyinlens.tests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
-  Glint:
+  PinyinLens:
     build:
       targets:
-        Glint: all
+        PinyinLens: all
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - GlintTests
+        - PinyinLensTests

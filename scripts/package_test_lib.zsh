@@ -1,7 +1,7 @@
 # Shared packaging helpers. Call these from the repository root.
 
 release_app_bundle() {
-  printf '%s/DerivedData/Build/Products/Release/Glint.app\n' "${1:?}"
+  printf '%s/DerivedData/Build/Products/Release/PinyinLens.app\n' "${1:?}"
 }
 
 prepare_release_app() {
@@ -13,16 +13,16 @@ prepare_release_app() {
   xcodegen generate
 
   local source_packages_args=()
-  if [[ -n "${GLINT_SOURCE_PACKAGES_DIR:-}" ]]; then
-    mkdir -p "$GLINT_SOURCE_PACKAGES_DIR"
+  if [[ -n "${PINYINLENS_SOURCE_PACKAGES_DIR:-}" ]]; then
+    mkdir -p "$PINYINLENS_SOURCE_PACKAGES_DIR"
     source_packages_args=(
-      -clonedSourcePackagesDirPath "$GLINT_SOURCE_PACKAGES_DIR"
+      -clonedSourcePackagesDirPath "$PINYINLENS_SOURCE_PACKAGES_DIR"
     )
   fi
 
   xcodebuild \
-    -workspace Glint.xcworkspace \
-    -scheme Glint \
+    -workspace PinyinLens.xcworkspace \
+    -scheme PinyinLens \
     -configuration Release \
     -destination 'platform=macOS,arch=arm64' \
     -derivedDataPath "$derived_data" \
@@ -65,7 +65,7 @@ prepare_release_app() {
     --sign - \
     --timestamp=none \
     --identifier "$bundle_id" \
-    --entitlements "$PWD/App/Glint/Glint.entitlements" \
+    --entitlements "$PWD/App/PinyinLens/PinyinLens.entitlements" \
     --requirements "=designated => identifier \"$bundle_id\"" \
     "$app_bundle"
 
@@ -103,17 +103,17 @@ package_dmg() {
     "$app_bundle/Contents/Info.plist")"
 
   mkdir -p "$stage_dir"
-  ditto "$app_bundle" "$stage_dir/Glint.app"
+  ditto "$app_bundle" "$stage_dir/PinyinLens.app"
   ln -s /Applications "$stage_dir/Applications"
   cp Resources/Distribution/TEST-INSTALL.txt "$stage_dir/安装说明.txt"
   cp Resources/Distribution/Diagnose.command "$stage_dir/诊断.command"
   cp LICENSE "$stage_dir/LICENSE.txt"
   chmod +x "$stage_dir/诊断.command"
 
-  local dmg_path="$package_root/Glint-$version-macOS-arm64.dmg"
+  local dmg_path="$package_root/PinyinLens-$version-macOS-arm64.dmg"
   hdiutil create \
     -quiet \
-    -volname "Glint $version" \
+    -volname "PinyinLens $version" \
     -srcfolder "$stage_dir" \
     -ov \
     -format ULMO \
@@ -133,7 +133,7 @@ package_pkg() {
   local app_bundle="${3:?}"
   local payload_root="$work_dir/payload"
   local scripts_dir="$work_dir/scripts"
-  local component_pkg="$work_dir/Glint-component.pkg"
+  local component_pkg="$work_dir/PinyinLens-component.pkg"
   local component_plist="$work_dir/components.plist"
   local bundle_id
   bundle_id="$(plutil -extract CFBundleIdentifier raw \
@@ -146,7 +146,7 @@ package_pkg() {
     "$app_bundle/Contents/Info.plist")"
 
   mkdir -p "$payload_root/Applications"
-  ditto "$app_bundle" "$payload_root/Applications/Glint.app"
+  ditto "$app_bundle" "$payload_root/Applications/PinyinLens.app"
 
   mkdir -p "$scripts_dir"
   cp Resources/Distribution/PKG-Scripts/preinstall "$scripts_dir/preinstall"
@@ -181,7 +181,7 @@ package_pkg() {
     --ownership recommended \
     "$component_pkg"
 
-  local pkg_path="$package_root/Glint-$version-macOS-arm64.pkg"
+  local pkg_path="$package_root/PinyinLens-$version-macOS-arm64.pkg"
   cp "$component_pkg" "$pkg_path"
   pkgutil --payload-files "$pkg_path" >/dev/null
   write_checksum "$pkg_path"

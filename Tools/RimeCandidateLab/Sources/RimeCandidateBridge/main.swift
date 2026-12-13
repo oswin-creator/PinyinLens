@@ -1,7 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
-import GlintRimeRelayCore
+import PinyinLensRimeRelayCore
 
 signal(SIGPIPE, SIG_IGN)
 
@@ -132,7 +132,7 @@ private func runMonitor(
             socketPath: socketPath
         )
         let outputQueue = DispatchQueue(
-            label: "com.local.glint.rime-candidate-output"
+            label: "com.local.pinyinlens.rime-candidate-output"
         )
         guard
             server.start(onLine: { line in

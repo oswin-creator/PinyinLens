@@ -1,4 +1,4 @@
-# Glint Dictionary Sources
+# PinyinLens Dictionary Sources
 
 - 最近核对：2026-10-31
 - 目标：筛选可用于离线安装的词典来源
@@ -14,7 +14,7 @@
 - 角色：中文词和短语的基础开放词典
 - 状态：已内置；生产 schema-v3 使用 `terms` 与 `senses` 两张
   `WITHOUT ROWID` 表保留 125,331 个原始词条、203,301 条简繁查询映射和
-  199,703 个义项。拼音不参与 Glint 展示或查询，因此不进入生产数据库
+  199,703 个义项。拼音不参与 PinyinLens 展示或查询，因此不进入生产数据库
 - 候选清洗：以引号开头的词条只提取引号内的头词，并丢弃逗号后的解释性
   定义；引号内的逗号保持不变
 - 展示门控：超过 48 字符或 8 个英文词、或包含明确解释句式的候选不进入 HUD。
@@ -24,7 +24,7 @@
   SQLite 并校验后原子安装，失败时继续使用内置版本
 
 ```bash
-swift run --package-path Packages/GlintDictionary glint-dictionary-builder cedict \
+swift run --package-path Packages/PinyinLensDictionary pinyinlens-dictionary-builder cedict \
   --input /tmp/cedict_1_0_ts_utf-8_mdbg.txt.gz \
   --output Resources/Plugins/dict-cedict/cedict.sqlite3
 ```
@@ -45,7 +45,7 @@ swift run --package-path Packages/GlintDictionary glint-dictionary-builder cedic
   `(term, english)` 主键的 `WITHOUT ROWID` 结构，不再维护重复的次级词项索引。
   索引会忽略括号中的语境、人名/地名/影视元数据和标题式片段，避免把说明文字
   误当翻译
-- 固定 ECDICT revision 的 `pos` 比例列为空；Glint 从 `translation` 的释义行
+- 固定 ECDICT revision 的 `pos` 比例列为空；PinyinLens 从 `translation` 的释义行
   前缀提取词性，并按英文词写入 schema-v4 的 `english_parts_of_speech` 表。
   当前索引包含 173,603 个英文词。最终英文译文无论来自词典还是模型，都统一使用
   该表。未知或非目标标签不进入 HUD。
@@ -54,7 +54,7 @@ swift run --package-path Packages/GlintDictionary glint-dictionary-builder cedic
   版本
 
 ```bash
-swift run --package-path Packages/GlintDictionary glint-dictionary-builder ecdict \
+swift run --package-path Packages/PinyinLensDictionary pinyinlens-dictionary-builder ecdict \
   --input /tmp/ecdict.csv \
   --output /tmp/ecdict_rank.sqlite3 \
   --source-checksum d1ecbdf9ee2b920afb6f430ca6b6bb9f559588cf0dff86e04bd255f9390843cc \

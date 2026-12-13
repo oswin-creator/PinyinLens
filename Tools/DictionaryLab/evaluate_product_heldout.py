@@ -22,7 +22,7 @@ CASES_PATH = ROOT / "Tools/DictionaryLab/eval/product_heldout_cases.json"
 ROUTE_PATH = (
     ROOT / "Tools/DictionaryLab/results/product-heldout-route-choices.json"
 )
-QWEN_PATH = Path("/tmp/glint-heldout-qwen-result.json")
+QWEN_PATH = Path("/tmp/pinyinlens-heldout-qwen-result.json")
 OUTPUT_PATH = (
     ROOT / "Tools/DictionaryLab/results/product-heldout-evaluation.json"
 )

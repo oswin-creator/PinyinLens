@@ -1,9 +1,9 @@
-# Glint Model Evaluation
+# PinyinLens Model Evaluation
 
 - 最近核对：2026-10-30
 - 用例：`Resources/Evaluation/dictionary-benchmark.json` 中 `phrase` 与 `model`
   类别，共 13 条
-- 工具：`Tools/GlintEval` 的 `TranslationCompare`
+- 工具：`Tools/PinyinLensEval` 的 `TranslationCompare`
 - 已评测方向：`zh-Hans → en`、`zh-Hans → ja`；西班牙语、法语、德语和俄语当前由
   Apple Translation 提供默认模型路径，发布前需补充对应质量评测
 
@@ -36,7 +36,7 @@ macOS 26.6.2 arm64，系统语言包已完成安装。
 | Apple Translation | 121/150（80.7%） | 0 | 18.8 ms | 27.1 ms | 110.4 ms | 4.2 ms |
 | OPUS-MT int8 | 100/150（66.7%） | 0 | 13.8 ms | 26.6 ms | 22.5 ms | 77.6 ms |
 
-按 Glint 的候选分类：
+按 PinyinLens 的候选分类：
 
 | 候选类型 | Apple Translation | OPUS-MT |
 | --- | ---: | ---: |
@@ -64,7 +64,7 @@ OPUS-MT 在部分技术词和常见词上更准确，例如“用户”输出 `U
 准备耗时为 4.5 毫秒。稳定推理没有明显的速度优势，但 p95 与 OPUS-MT
 基本持平。
 
-关闭系统下载窗口不代表下载已经终止。Glint 将这种情况显示为“安装未完成”，
+关闭系统下载窗口不代表下载已经终止。PinyinLens 将这种情况显示为“安装未完成”，
 再次点击时使用新的 `TranslationSession` 重新发起准备；后台安装完成会通过
 `LanguageAvailability` 自动转为已安装状态。
 
@@ -126,8 +126,8 @@ macOS 26.6.2 已完成中文与日语语言资源下载。安装完成后：
 共 165 条，其中 64 条高频词，覆盖单词、短语、短句、技术表达和日常表达。运行：
 
 ```bash
-GLINT_APPLE_TRANSLATION_DIRECTION=zh-ja \
-GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/japanese-translation-benchmark.json" \
+PINYINLENS_APPLE_TRANSLATION_DIRECTION=zh-ja \
+PINYINLENS_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/japanese-translation-benchmark.json" \
 ./scripts/run_apple_translation_compare.sh
 ```
 
@@ -140,24 +140,24 @@ GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/japanese-translation-be
 评测。安装对应 Apple 语言包后逐项运行：
 
 ```bash
-GLINT_APPLE_TRANSLATION_DIRECTION=zh-es \
-GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/spanish-translation-smoke.json" \
-GLINT_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-es.json" \
+PINYINLENS_APPLE_TRANSLATION_DIRECTION=zh-es \
+PINYINLENS_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/spanish-translation-smoke.json" \
+PINYINLENS_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-es.json" \
 ./scripts/run_apple_translation_compare.sh
 
-GLINT_APPLE_TRANSLATION_DIRECTION=zh-fr \
-GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/french-translation-smoke.json" \
-GLINT_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-fr.json" \
+PINYINLENS_APPLE_TRANSLATION_DIRECTION=zh-fr \
+PINYINLENS_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/french-translation-smoke.json" \
+PINYINLENS_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-fr.json" \
 ./scripts/run_apple_translation_compare.sh
 
-GLINT_APPLE_TRANSLATION_DIRECTION=zh-de \
-GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/german-translation-smoke.json" \
-GLINT_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-de.json" \
+PINYINLENS_APPLE_TRANSLATION_DIRECTION=zh-de \
+PINYINLENS_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/german-translation-smoke.json" \
+PINYINLENS_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-de.json" \
 ./scripts/run_apple_translation_compare.sh
 
-GLINT_APPLE_TRANSLATION_DIRECTION=zh-ru \
-GLINT_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/russian-translation-smoke.json" \
-GLINT_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-ru.json" \
+PINYINLENS_APPLE_TRANSLATION_DIRECTION=zh-ru \
+PINYINLENS_APPLE_TRANSLATION_CASES="$PWD/Resources/Evaluation/russian-translation-smoke.json" \
+PINYINLENS_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-ru.json" \
 ./scripts/run_apple_translation_compare.sh
 ```
 
@@ -168,11 +168,11 @@ GLINT_APPLE_TRANSLATION_OUTPUT="$PWD/build/apple-translation-ru.json" \
 
 ```bash
 swift build \
-  --package-path Tools/GlintEval \
+  --package-path Tools/PinyinLensEval \
   --product TranslationModeCompare
 
-GLINT_CT2_LIBRARY="$PWD/Resources/CTranslate2Runtime/bin/libglintct2.dylib" \
-  Tools/GlintEval/.build/debug/TranslationModeCompare \
+PINYINLENS_CT2_LIBRARY="$PWD/Resources/CTranslate2Runtime/bin/libpinyinlensct2.dylib" \
+  Tools/PinyinLensEval/.build/debug/TranslationModeCompare \
   --output build/translation-mode-benchmark.json
 ```
 

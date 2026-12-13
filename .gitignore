@@ -10,8 +10,8 @@ DerivedData/
 .firecrawl/
 .brooks-lint-history.json
 Artifacts/
-Glint.xcodeproj/xcuserdata/
-Glint.xcodeproj/project.xcworkspace/xcuserdata/
+PinyinLens.xcodeproj/xcuserdata/
+PinyinLens.xcodeproj/project.xcworkspace/xcuserdata/
 Tools/ModelLab/.venv/
 Tools/ModelLab/models/
 Tools/ModelLab/.cache/

@@ -1,19 +1,19 @@
-# Glint Distribution Plan
+# PinyinLens Distribution Plan
 
 ## 当前状态
 
 | 项目 | 当前既定方案 | 可选升级 |
 | --- | --- | --- |
-| Bundle ID | `com.local.glint` | 仅在明确规划 TCC 迁移时更换 |
+| Bundle ID | `com.local.pinyinlens` | 仅在明确规划 TCC 迁移时更换 |
 | 签名 | ad-hoc，无 Developer ID | Developer ID Application |
 | Team ID | 不需要 | 可选固定 Apple Developer Team |
 | Hardened Runtime | 当前渠道不启用 | Developer ID 渠道启用 |
 | 公证 | 不使用 | 可选 Apple notarization + staple |
 | 更新 | 菜单栏与“关于”页手动检查并跳转 GitHub | Sparkle 2 或等价方案 |
 | 分发 | GitHub Releases 无签名 PKG/DMG | 可选的签名、公证 PKG/DMG |
-| Homebrew | `jsogn/homebrew-glint` | 保持当前 Tap；未来可评估官方 Cask |
+| Homebrew | `jsogn/homebrew-pinyinlens` | 保持当前 Tap；未来可评估官方 Cask |
 
-Glint 的公开发布渠道是 GitHub Releases，采用无 Developer ID 签名、未公证的
+PinyinLens 的公开发布渠道是 GitHub Releases，采用无 Developer ID 签名、未公证的
 ad-hoc PKG/DMG。`spctl` 拒绝 ad-hoc App 是这种分发方式的预期行为，不代表安装包
 损坏或项目不能公开发布。README 与 Release Notes 必须提供一次性的系统允许说明。
 
@@ -23,7 +23,7 @@ ad-hoc PKG/DMG。`spctl` 拒绝 ad-hoc App 是这种分发方式的预期行为�
 
 1. 通过 GitHub Releases 公开分发自签 ad-hoc PKG/DMG。
 2. 不要求发布者在发布前持有 Developer ID 或完成 Apple 公证。
-3. Bundle ID 保持 `com.local.glint`，除非明确决定迁移签名身份和 TCC 授权。
+3. Bundle ID 保持 `com.local.pinyinlens`，除非明确决定迁移签名身份和 TCC 授权。
 
 Developer ID、Hardened Runtime 和公证是可选升级，不是版本发布门禁。如果未来切换，
 必须同时规划 Bundle ID、签名 Team 和辅助功能 TCC 授权迁移。
@@ -52,7 +52,7 @@ ad-hoc 包不能直接通过 Gatekeeper，也不能启用可用的 Hardened Runt
 
 ## Homebrew 实验性渠道
 
-项目维护的 Tap 位于 `jsogn/homebrew-glint`，是当前无签名发行渠道的一部分：
+项目维护的 Tap 位于 `jsogn/homebrew-pinyinlens`，是当前无签名发行渠道的一部分：
 
 - Cask 当前只支持 arm64 和 macOS 15+。
 - 每次 Tag Release 发布并验证 DMG 后，同步更新 Cask 的 `version` 和 SHA256。
@@ -60,7 +60,7 @@ ad-hoc 包不能直接通过 Gatekeeper，也不能启用可用的 Hardened Runt
   可以直接启动。该操作不是代码签名，也不会提供 Developer ID 身份或 Apple
   公证。
 - 不自动移除整个 Tap 或其他 App 的属性；命令只作用于 Cask 安装的
-  `Glint.app`。
+  `PinyinLens.app`。
 - Tap 由项目控制，不开放仓库写权限。外部贡献通过 Pull Request 提交，不设置
   定时发布或直接推送 `main` 的自动更新工作流。
 
@@ -105,10 +105,10 @@ ad-hoc 包不能直接通过 Gatekeeper，也不能启用可用的 Hardened Runt
 
 ```bash
 security find-identity -v -p codesigning
-codesign --verify --deep --strict --verbose=2 Glint.app
-spctl -a -vv Glint.app
-xcrun notarytool submit Glint.zip --keychain-profile GlintNotary --wait
-xcrun stapler staple Glint.app
+codesign --verify --deep --strict --verbose=2 PinyinLens.app
+spctl -a -vv PinyinLens.app
+xcrun notarytool submit PinyinLens.zip --keychain-profile PinyinLensNotary --wait
+xcrun stapler staple PinyinLens.app
 ```
 
 ## GitHub 自动发布
@@ -118,8 +118,8 @@ xcrun stapler staple Glint.app
 - `.github/workflows/release.yml`：推送 `v*` 标签后重复质量门禁，生成 ad-hoc
   PKG、DMG 和校验文件，并创建 GitHub Latest 发布。发布说明必须位于
   `Resources/Distribution/Release-Notes/<tag>.md`；缺少对应文件时发布失败。
-- 发布产物使用 `Glint-<version>-macOS-arm64.dmg` 和
-  `Glint-<version>-macOS-arm64.pkg`；文件名不包含最低 macOS 小版本。
+- 发布产物使用 `PinyinLens-<version>-macOS-arm64.dmg` 和
+  `PinyinLens-<version>-macOS-arm64.pkg`；文件名不包含最低 macOS 小版本。
 - 系统要求由 App、PKG 元数据、下载页和 Release Notes 共同表达。网站下载入口
   指向 GitHub Latest Release，只有新安装包上传并验证后才能更新下载页文案。
 

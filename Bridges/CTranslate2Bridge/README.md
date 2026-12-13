@@ -2,13 +2,13 @@
 
 Objective-C++/C++ bridge for CTranslate2.
 
-The bridge exposes a small C ABI consumed by `GlintInference` through
+The bridge exposes a small C ABI consumed by `PinyinLensInference` through
 `dlopen`/`dlsym`:
 
-- `glint_ct2_create(model_dir, &error)`
-- `glint_ct2_translate(handle, text)`
-- `glint_ct2_free_string(value)`
-- `glint_ct2_destroy(handle)`
+- `pinyinlens_ct2_create(model_dir, &error)`
+- `pinyinlens_ct2_translate(handle, text)`
+- `pinyinlens_ct2_free_string(value)`
+- `pinyinlens_ct2_destroy(handle)`
 
 The implementation links the CTranslate2 dylib from the Python wheel and a
 locally built SentencePiece shared library. It was validated with:
@@ -31,7 +31,7 @@ the generated libraries, verifies their architectures and minimum system
 versions, and updates the binary hashes in `runtime-lock.json`.
 
 Source checkouts are cached under `Tools/ModelLab/.cache/ctranslate2-runtime`
-and are not committed. Override that location with `GLINT_CT2_BUILD_CACHE`.
+and are not committed. Override that location with `PINYINLENS_CT2_BUILD_CACHE`.
 
 The bridge and CTranslate2/SentencePiece dylibs are bundled at
 `Resources/CTranslate2Runtime/bin`. The converted OPUS-MT model is prepared by

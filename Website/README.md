@@ -1,6 +1,6 @@
-# Glint Website
+# PinyinLens Website
 
-Static product and download site for Glint, built with Astro.
+Static product and download site for PinyinLens, built with Astro.
 
 ## Development
 

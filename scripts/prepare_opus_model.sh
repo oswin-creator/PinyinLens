@@ -34,7 +34,7 @@ else
     --requirement "$requirements"
 fi
 
-HF_ENDPOINT="${GLINT_HF_ENDPOINT:-https://hf-mirror.com}" \
+HF_ENDPOINT="${PINYINLENS_HF_ENDPOINT:-https://hf-mirror.com}" \
   "$venv/bin/python" "$python_script" \
     --lock "$lock_file" \
     --plugin-directory "$plugin_directory" \

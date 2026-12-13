@@ -1,4 +1,4 @@
-# Glint Agent Guide
+# PinyinLens Agent Guide
 
 本文件适用于整个仓库。修改代码前先阅读本文件和相关的 `docs/` 文档。
 
@@ -14,7 +14,7 @@
 
 ## 产品边界
 
-Glint 是面向中文母语者的 macOS 多语种学习工具，不替换输入法。
+PinyinLens 是面向中文母语者的 macOS 多语种学习工具，不替换输入法。
 
 - 目标语言全局单选，当前支持英语、日语、西班牙语、法语、德语、俄语和韩语；默认英语。
 - 英语保留词典路由；其他目标语言当前只使用模型翻译，不接入对应语言词典，不显示
@@ -49,7 +49,7 @@ Glint 是面向中文母语者的 macOS 多语种学习工具，不替换输入�
 
 ## 分发策略
 
-- Glint 的既定公开发布渠道是 GitHub Releases，发布无 Developer ID 签名、
+- PinyinLens 的既定公开发布渠道是 GitHub Releases，发布无 Developer ID 签名、
   未公证的 ad-hoc PKG/DMG。缺少 Developer ID、Team ID 或 Apple 公证不是发布
   阻塞项，不得据此判定项目不适合公开发布。
 - 发布包仍必须完成嵌套 Mach-O 与主 App 的 ad-hoc 签名、资源校验、版本检查、
@@ -61,13 +61,13 @@ Glint 是面向中文母语者的 macOS 多语种学习工具，不替换输入�
 
 ## 目录职责
 
-- `App/Glint/`：组合根、App 生命周期、菜单栏、主窗口和 HUD 协调。
-- `Packages/GlintCore/`：领域模型、路由、偏好选择和纯 Swift 协议。
-- `Packages/GlintMac/`：Accessibility、TIS、候选监控和 HUD 定位。
-- `Packages/GlintDictionary/`：SQLite 词典、查询和排序。
-- `Packages/GlintInference/`：CTranslate2 和 MLX 翻译运行时。
-- `Packages/GlintPlugins/`：manifest、下载、镜像回退、校验和原子安装。
-- `Packages/GlintUI/`：主窗口、设置页、HUD 视图和 UI 模型。
+- `App/PinyinLens/`：组合根、App 生命周期、菜单栏、主窗口和 HUD 协调。
+- `Packages/PinyinLensCore/`：领域模型、路由、偏好选择和纯 Swift 协议。
+- `Packages/PinyinLensMac/`：Accessibility、TIS、候选监控和 HUD 定位。
+- `Packages/PinyinLensDictionary/`：SQLite 词典、查询和排序。
+- `Packages/PinyinLensInference/`：CTranslate2 和 MLX 翻译运行时。
+- `Packages/PinyinLensPlugins/`：manifest、下载、镜像回退、校验和原子安装。
+- `Packages/PinyinLensUI/`：主窗口、设置页、HUD 视图和 UI 模型。
 - `Tools/`：评测与模型实验，不进入 App 安装包。
 - `docs/`：长期维护的架构、发布、AX 验证和词典来源说明。
 
@@ -108,10 +108,10 @@ SwiftUI 页面和 HUD 样式优先使用 Xcode Preview。业务逻辑优先运�
 Release 验证：
 
 ```bash
-release_derived_data="$(mktemp -d /tmp/glint-release.XXXXXX)"
+release_derived_data="$(mktemp -d /tmp/pinyinlens-release.XXXXXX)"
 xcodebuild \
-  -workspace Glint.xcworkspace \
-  -scheme Glint \
+  -workspace PinyinLens.xcworkspace \
+  -scheme PinyinLens \
   -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$release_derived_data" \
@@ -132,31 +132,31 @@ Release 产物只用于命令行验证或性能测试，不应通过 Finder 或 
 - `run.sh` 必须等待旧进程完全退出，并在启动后确认只有一个新进程；不能 `killall` 后立即 `open`。
 - `run.sh` 必须通过一次性 readiness token 确认 App 已完成模型准备并启动监控，不能只检查进程存在。
 - 禁止使用 `open -n`。它会创建重复 App 实例，导致窗口和监控循环分属不同进程。
-- 开发版唯一可运行产物是 `build/Build/Products/Debug/Glint.app`。
+- 开发版唯一可运行产物是 `build/Build/Products/Debug/PinyinLens.app`。
 - `scripts/build.sh` 会为开发版建立稳定的 codesign designated requirement；不要绕过它直接启动 Xcode 的未稳定签名产物。
 - Release 验证产物不能与 Debug 版同时注册或打开。
 - 构建失败时不要退出用户正在运行的 App。
 - 测试结束不要把 App 关闭；保持最新版本运行，方便用户继续测试。
 - 原生 App 不支持二进制热更新，代码重建后必须重启一次才能加载新代码。
-- 同一时间只允许一个 Glint 进程。
+- 同一时间只允许一个 PinyinLens 进程。
 - 监控只能在翻译运行时准备完成后启动，不能在异步初始化进行中提前启动。
 - Release 必须启用 Dead Code Stripping、部署后处理剥离和 `-Osize`；DMG 使用
   `ULMO`，不得退回包含完整符号表的默认 Release 配置。
 
 ## 测试要求
 
-- 修改 `GlintCore`：运行 `swift test --package-path Packages/GlintCore`。
-- 修改 Accessibility、TIS 或候选监控：运行 `swift test --package-path Packages/GlintMac`。
-- 修改词典：运行 `swift test --package-path Packages/GlintDictionary`。
-- 修改翻译运行时：运行 `swift test --package-path Packages/GlintInference`。
-- 修改插件系统：运行 `swift test --package-path Packages/GlintPlugins`。
-- 修改 UI 或设置模型：运行 `swift test --package-path Packages/GlintUI`。
+- 修改 `PinyinLensCore`：运行 `swift test --package-path Packages/PinyinLensCore`。
+- 修改 Accessibility、TIS 或候选监控：运行 `swift test --package-path Packages/PinyinLensMac`。
+- 修改词典：运行 `swift test --package-path Packages/PinyinLensDictionary`。
+- 修改翻译运行时：运行 `swift test --package-path Packages/PinyinLensInference`。
+- 修改插件系统：运行 `swift test --package-path Packages/PinyinLensPlugins`。
+- 修改 UI 或设置模型：运行 `swift test --package-path Packages/PinyinLensUI`。
 - 跨模块或发布前修改：运行完整 `./scripts/test.sh`。
 - UI 修改要启动真实 App 并检查浅色/深色、窗口缩放和空状态。
 - UI 样式可先用 Preview 快速迭代，但涉及 AppKit 生命周期、TCC、AX、输入法或
   NSPanel 行为时必须启动真实 App 验证。
 - OCR 截图文字断言依赖 runner 字体和 Vision 模型，默认不进入发布门禁；需要时用
-  `GLINT_RUN_OCR_UI_TESTS=1` 显式运行。UI 发布门禁保留确定性状态测试和基础渲染
+  `PINYINLENS_RUN_OCR_UI_TESTS=1` 显式运行。UI 发布门禁保留确定性状态测试和基础渲染
   测试。
 
 ## 翻译与插件规则
@@ -174,7 +174,7 @@ Release 产物只用于命令行验证或性能测试，不应通过 Finder 或 
 - 只有候选栏结束、提交、失焦、切换输入法或安全输入时才关闭 HUD。
 - 权限状态检查必须节流，不得在每次候选轮询中重复访问 TCC。
 - CC-CEDICT 与 ECDICT 是随 App 提供的只读核心词典能力。
-  OPUS-MT 是 Glint 托管的可选在线模型数据，由 `PluginManager` 安装和卸载。
+  OPUS-MT 是 PinyinLens 托管的可选在线模型数据，由 `PluginManager` 安装和卸载。
 - Apple Translation 是默认翻译模型；旧版选中的内置 OPUS-MT 在升级后一次性
   迁移为 Apple Translation，用户之后仍可主动下载并重新选择 OPUS-MT。
 - Apple Translation 切换方向时必须使旧会话和旧请求失效，并以新配置重新挂载

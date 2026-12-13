@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 ./scripts/test_macos15_compatibility.sh
 
 xcodegen generate
-test_derived_data="${GLINT_TEST_DERIVED_DATA:-$PWD/build-tests}"
-test_app="$test_derived_data/Build/Products/Debug/Glint.app"
+test_derived_data="${PINYINLENS_TEST_DERIVED_DATA:-$PWD/build-tests}"
+test_app="$test_derived_data/Build/Products/Debug/PinyinLens.app"
 lsregister="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 cleanup_test_app() {
   "$lsregister" -u "$test_app" >/dev/null 2>&1 || true
@@ -15,16 +15,16 @@ cleanup_test_app() {
 trap cleanup_test_app EXIT
 
 xcodebuild \
-  -workspace Glint.xcworkspace \
-  -scheme Glint \
+  -workspace PinyinLens.xcworkspace \
+  -scheme PinyinLens \
   -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \
   -derivedDataPath "$test_derived_data" \
   CODE_SIGNING_ALLOWED=NO \
   test
 
-for package in GlintCore GlintRimeRelayCore GlintMac GlintDictionary GlintInference GlintPlugins GlintUI; do
+for package in PinyinLensCore PinyinLensRimeRelayCore PinyinLensMac PinyinLensDictionary PinyinLensInference PinyinLensPlugins PinyinLensUI; do
   swift test --package-path "Packages/$package"
 done
 
-swift test --package-path Tools/GlintEval
+swift test --package-path Tools/PinyinLensEval

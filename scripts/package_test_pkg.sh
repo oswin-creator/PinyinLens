@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-package_root="${GLINT_PACKAGE_ROOT:-$repo_root/build-release}"
+package_root="${PINYINLENS_PACKAGE_ROOT:-$repo_root/build-release}"
 mkdir -p "$package_root"
 work_dir="$(mktemp -d "$package_root/package.XXXXXX")"
 

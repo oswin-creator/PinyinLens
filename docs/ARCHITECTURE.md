@@ -1,4 +1,4 @@
-# Glint Architecture
+# PinyinLens Architecture
 
 - 状态：现行
 - 最近校准：2026-11-18
@@ -7,7 +7,7 @@
 
 ## 1. 架构目标
 
-Glint 是菜单栏工具、主窗口和单行 HUD 组成的 macOS App：
+PinyinLens 是菜单栏工具、主窗口和单行 HUD 组成的 macOS App：
 
 1. 使用原生 Accessibility、TIS 和 AppKit 集成；不截图、不执行 OCR。
 2. 全局默认生效，但只读取当前输入法候选，不读取输入框正文。
@@ -39,7 +39,7 @@ Glint 是菜单栏工具、主窗口和单行 HUD 组成的 macOS App：
 ## 3. 仓库结构
 
 ```text
-Glint/
+PinyinLens/
 ├── App/                 # 组合根、生命周期、菜单栏和诊断入口
 ├── Packages/            # 领域、macOS、词典、推理、插件和 UI 模块
 ├── Bridges/             # CTranslate2 C ABI 桥接源码
@@ -56,16 +56,16 @@ Glint/
 
 | 模块 | 职责 |
 | --- | --- |
-| `GlintCore` | 纯 Swift 领域模型、词典/翻译协议、路由、停留判定和精确缓存 |
-| `GlintRimeRelayCore` | Rime 候选协议、Socket Client 和本地 Socket Server |
-| `GlintMac` | TIS、Accessibility、候选 reader、焦点、安全输入和监控编排 |
-| `GlintDictionary` | SQLite 查询、词频排序和词典插件加载 |
-| `GlintInference` | CTranslate2、MLX、模型加载、内存预算和推理取消 |
-| `GlintPlugins` | manifest、下载、校验、原子安装和本地模型导入 |
-| `GlintUI` | 主窗口、设置、HUD、权限页和展示状态 |
-| `GlintApp` | 组合根、App 生命周期和跨模块协调 |
+| `PinyinLensCore` | 纯 Swift 领域模型、词典/翻译协议、路由、停留判定和精确缓存 |
+| `PinyinLensRimeRelayCore` | Rime 候选协议、Socket Client 和本地 Socket Server |
+| `PinyinLensMac` | TIS、Accessibility、候选 reader、焦点、安全输入和监控编排 |
+| `PinyinLensDictionary` | SQLite 查询、词频排序和词典插件加载 |
+| `PinyinLensInference` | CTranslate2、MLX、模型加载、内存预算和推理取消 |
+| `PinyinLensPlugins` | manifest、下载、校验、原子安装和本地模型导入 |
+| `PinyinLensUI` | 主窗口、设置、HUD、权限页和展示状态 |
+| `PinyinLensApp` | 组合根、App 生命周期和跨模块协调 |
 
-### GlintCore
+### PinyinLensCore
 
 - `Candidate`、`CandidateKind`、`TranslationTarget`、`TranslationDirection`、
   `TranslationResult` 和翻译模式。
@@ -81,15 +81,15 @@ Glint/
 - `TypingActivityTracker`：候选停留、revision 和快速输入抑制。
 - 不依赖 AppKit、SQLite 或任何推理运行时。
 
-### GlintRimeRelayCore
+### PinyinLensRimeRelayCore
 
 - Rime 候选协议、经过校验的候选快照模型。
 - Unix Domain Socket Client 和 Server。
-- 只依赖 Foundation/Darwin，不依赖 AppKit、GlintMac 或业务模块。
+- 只依赖 Foundation/Darwin，不依赖 AppKit、PinyinLensMac 或业务模块。
 - `RimeCandidateBridge` 只依赖该模块；无关 App 源码变化不得要求提升
   Rime 资产版本。
 
-### GlintMac
+### PinyinLensMac
 
 - 当前输入源、焦点、文字选区、Secure Input 和辅助功能状态。
 - `MonitoringController` actor：权限节流、候选轮询、停留、取消和事件发布。
@@ -124,7 +124,7 @@ Glint/
   显示；完成时主动通知界面刷新，不伪造系统下载进度。系统设置入口通过
   `x-apple.systempreferences:com.apple.Localization?translation`
   打开系统翻译语言设置；下载进行中不得显示无效的安装重试按钮。
-- 语言资源由 macOS 管理；Glint 只在用户主动安装或资源已安装时连接会话，
+- 语言资源由 macOS 管理；PinyinLens 只在用户主动安装或资源已安装时连接会话，
   不在候选翻译期间触发下载。选择系统翻译后释放 OPUS-MT/CTranslate2 容器；
   系统翻译失败时不自动加载其他翻译模型，由现有路由决定是否使用词典路径。
   等待 SwiftUI 宿主挂载会话有明确上限，避免登录启动或窗口重建时阻塞整个
@@ -132,7 +132,7 @@ Glint/
 - `AXReadSession`：消息超时、属性调用上限和总截止时间。
 - 不包含 UI、插件下载、词典数据或推理实现。
 
-### GlintDictionary
+### PinyinLensDictionary
 
 - 查询 CC-CEDICT 和 ECDICT SQLite 资源。
 - 生产数据库使用紧凑 schema：CC-CEDICT 将查询词项与义项归一化为
@@ -149,17 +149,17 @@ Glint/
   模型返回后统一查询该表。排名表与 `stopTerms` 过滤保持不变。
 - 通过固定 runtime 接口加载词典插件，不执行插件代码。
 
-### GlintInference
+### PinyinLensInference
 
 - `TranslationEngine` 的 CTranslate2 与 MLX 实现。
 - CTranslate2 运行库只从签名 App bundle 加载；OPUS-MT 模型数据只从受控的
-  `Application Support/Glint/plugins/mt-opus-zh-en` 目录加载。
+  `Application Support/PinyinLens/plugins/mt-opus-zh-en` 目录加载。
 - 可选模型接受 MLX 数据插件，以及固定 ID 的 OPUS-MT
   `ctranslate2-data` 数据包；不负责 UI 或候选读取。
 - 负责模型生命周期、推理串行化和资源释放。MLX 权重在有请求期间复用，连续闲置
   5 分钟后释放；下一次请求按需重新载入。
 
-### GlintPlugins
+### PinyinLensPlugins
 
 - 解析 manifest，校验版本、文件类型和 SHA256。
 - 下载、镜像回退、持久化断点续传、解压和原子安装。
@@ -172,7 +172,7 @@ Glint/
   修复，失败时保留旧目录并继续回退 bundled 基线。
 - 插件是数据包，不允许携带 dylib、脚本或其他可执行代码。
 
-### GlintUI
+### PinyinLensUI
 
 - 主窗口侧栏、设置页、插件页、权限页和关于页。
 - “输入法支持”页展示 Rime 正式支持状态、应用内手动设置向导和高级排错入口。
@@ -193,7 +193,7 @@ Glint/
 - “语言与翻译”页拥有目标语言、当前模型、语言包和语音；“插件与模型”只负责资源管理。
 - 不直接实现 Accessibility 读取或模型推理。
 
-### GlintApp
+### PinyinLensApp
 
 - 创建 `AppEnvironment` 并注入具体实现。
 - 管理菜单栏、主窗口、HUD、监控 session 和退出。
@@ -219,32 +219,32 @@ Glint/
 ## 5. 依赖方向
 
 ```text
-GlintApp
-  → GlintUI / GlintMac / GlintDictionary / GlintInference / GlintPlugins
+PinyinLensApp
+  → PinyinLensUI / PinyinLensMac / PinyinLensDictionary / PinyinLensInference / PinyinLensPlugins
 
-GlintUI
-  → GlintCore / GlintPlugins
+PinyinLensUI
+  → PinyinLensCore / PinyinLensPlugins
 
-GlintMac / GlintDictionary / GlintInference / GlintPlugins
-  → GlintCore
+PinyinLensMac / PinyinLensDictionary / PinyinLensInference / PinyinLensPlugins
+  → PinyinLensCore
 
-GlintMac
-  → GlintRimeRelayCore
+PinyinLensMac
+  → PinyinLensRimeRelayCore
 
 RimeCandidateBridge
-  → GlintRimeRelayCore
+  → PinyinLensRimeRelayCore
 
-GlintRimeRelayCore
+PinyinLensRimeRelayCore
   → 无 AppKit / SQLite / MLX 依赖
 
-GlintCore
+PinyinLensCore
   → 无 AppKit / SQLite / MLX 依赖
 ```
 
-- 禁止反向依赖，尤其禁止 `GlintCore` 引用平台、数据库或推理模块。
-- `GlintMac` 不引用 `GlintUI`；`GlintInference` 不引用 `GlintPlugins`。
+- 禁止反向依赖，尤其禁止 `PinyinLensCore` 引用平台、数据库或推理模块。
+- `PinyinLensMac` 不引用 `PinyinLensUI`；`PinyinLensInference` 不引用 `PinyinLensPlugins`。
 - UI 只依赖领域协议，不直接持有 CTranslate2 或 MLX 类型。
-- `Bridges/CTranslate2Bridge` 只由 `GlintInference` 通过 C ABI 加载。
+- `Bridges/CTranslate2Bridge` 只由 `PinyinLensInference` 通过 C ABI 加载。
 
 ## 6. 生命周期与 UI
 
@@ -333,10 +333,10 @@ GlintCore
   输入法组合结束，再复查目标并发送 Unicode，不使用剪贴板。
   插入失败会恢复当前候选的快捷键，offer 已变化时不会恢复旧快捷键。
 - 主窗口和 HUD 都通过 `AppEnvironment` 获取状态，不互相直接调用。
-- 监控、候选 reader 和 HUD 均跳过 Glint 自身 PID。焦点监控在读取
+- 监控、候选 reader 和 HUD 均跳过 PinyinLens 自身 PID。焦点监控在读取
   system-wide focused UI element 前先检查 `AXFocusedApplication` 的 PID，
-  自身应用直接结束本轮查询，不在后台访问 Glint 的 AppKit/SwiftUI
-  辅助功能树。Glint 菜单开始跟踪后，同步 gate 会暂停所有焦点 AX 查询，
+  自身应用直接结束本轮查询，不在后台访问 PinyinLens 的 AppKit/SwiftUI
+  辅助功能树。PinyinLens 菜单开始跟踪后，同步 gate 会暂停所有焦点 AX 查询，
   菜单结束后恢复，避免菜单事件循环与后台自身辅助功能读取并发。
 
 候选 reader 输出 `AXCandidateGeometry`，区分横向锚点和纵向边界来自 `window`、
@@ -406,10 +406,10 @@ MainWindowModel → MainWindowView
 还会停止正在播放的自动语音，但停止自动语音不会打断用户手动触发的朗读。
 保存插入或朗读触发键前，会临时注册该修饰键对应的数字 `1–9`；任一组合已被其他
 全局热键占用时拒绝保存。此检测不能覆盖宿主 App 菜单、网页或 Electron 内部定义的
-局部快捷键；HUD 有效期间 Glint 的全局热键可以暂时覆盖这些局部快捷键。
+局部快捷键；HUD 有效期间 PinyinLens 的全局热键可以暂时覆盖这些局部快捷键。
 白名单只包含 Control、Option、Command、Shift 和 Caps Lock，允许组合使用。
 录制仅在设置控件获得焦点时处理按键，不安装全局键盘监听。
-存在有效译文时，Glint 只按当前已发布选项数量动态注册
+存在有效译文时，PinyinLens 只按当前已发布选项数量动态注册
 “触发修饰键 + 数字”热键，两种模式都按用户上限注册 `1–N`。未显示或未发布
 的序号不会注册，也不会触发插入。
 “释义插入”触发键为空时，不注册任何数字选择热键。
@@ -456,7 +456,7 @@ MainWindowModel → MainWindowView
 - `PluginManager`、目录服务和本地导入服务以 actor 隔离文件操作。
 - `MainWindowModel` 和 `HUDController` 保持在 `@MainActor`。
 - `MainWindowModel` 是设置窗口范围内唯一的可观察协调状态；下载器、安装事务和
-  翻译运行时仍由独立模块执行。`GlintUI` 对 `GlintPlugins` 的依赖仅用于 manifest、
+  翻译运行时仍由独立模块执行。`PinyinLensUI` 对 `PinyinLensPlugins` 的依赖仅用于 manifest、
   市场摘要、进度和生命周期适配，不在视图层直接访问 URLSession、下载文件或数据库。
 - 候选 revision 变化时取消旧翻译；只允许当前 revision 更新 HUD。
 - 监控结果流是 HUD 是否可展示的权威来源；不得再用可能滞后的可观察开关状态二次过滤，
@@ -482,7 +482,7 @@ MainWindowModel → MainWindowView
 - ECDICT 仅允许用户手动检查更新。更新器读取 GitHub 的 `ecdict.csv` 提交 Atom
   源检测 revision，下载固定 revision 的官方代码归档，流式解压并校验 CSV 结构，
   随后重建排序 SQLite 并执行同样的数量、完整性和可回滚安装校验。
-- CC-CEDICT 与 ECDICT 的发布资源更新和 App 内更新共用 `GlintDictionary` 中的
+- CC-CEDICT 与 ECDICT 的发布资源更新和 App 内更新共用 `PinyinLensDictionary` 中的
   Swift 构建器。
 - 可更新能力由 manifest 的 `coreUpdateKind` 声明，设置页与服务分发不再各自维护
   词典 ID 白名单。核心词典更新在 App 层全局串行，避免多个安装事务竞争。
@@ -493,7 +493,7 @@ MainWindowModel → MainWindowView
 - Hugging Face 镜像顺序、URL 会话和远程地址白名单由单一策略统一提供；模型快照
   下载按来源选择、单文件下载、磁盘检查、进度上报和 SHA256 校验拆分。
 - 模型和远程插件包在 `plugins/.downloads` 下按资源和 revision 隔离暂存。网络
-  中断、App 退出或镜像失败后保留已完成文件与 `.glint-part`，下次安装使用
+  中断、App 退出或镜像失败后保留已完成文件与 `.pinyinlens-part`，下次安装使用
   HTTP `Range` 和 `Content-Range` 从已有字节继续；服务器忽略范围请求时截断并
   从头覆盖当前文件。成功安装后清理对应暂存，卸载时清理该资源的全部下载缓存，
   超过 7 天的旧 revision 暂存在下次安装时回收。
@@ -507,7 +507,7 @@ MainWindowModel → MainWindowView
 - 市场模型首先用仓库名、`base_model` 元数据和已知 profile 识别模型族。未知
   MLX 模型安装后依次探测直接原文、翻译指令和 system 指令，使用短词输出、语言、
   长度和指令回显检查选择协议，并把结果按目标语言写入模型目录内的隐藏文件
-  `.glint-translation-adapter-<target>.json`。模型目录升级替换时缓存随之失效并重新探测。
+  `.pinyinlens-translation-adapter-<target>.json`。模型目录升级替换时缓存随之失效并重新探测。
 - 翻译模型更新的检查结果和检查时间按模型持久化。进入“翻译模型”页面只读取
   缓存，不自动联网；App 启动后仅自动检查当前模型，成功冷却 6 小时、失败冷却
   15 分钟。行内“检查更新”由用户主动触发，并绕过冷却。

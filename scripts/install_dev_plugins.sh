@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CATALOG_SUPPORT="$HOME/Library/Application Support/Glint"
+CATALOG_SUPPORT="$HOME/Library/Application Support/PinyinLens"
 mkdir -p "$CATALOG_SUPPORT"
 
 cp Resources/catalog.json "$CATALOG_SUPPORT/catalog.json"

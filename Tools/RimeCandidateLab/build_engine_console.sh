@@ -2,7 +2,7 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-LIBRIME_SOURCE="${1:-/tmp/glint-librime}"
+LIBRIME_SOURCE="${1:-/tmp/pinyinlens-librime}"
 FRAMEWORKS="/Library/Input Methods/Squirrel.app/Contents/Frameworks"
 
 clang++ \

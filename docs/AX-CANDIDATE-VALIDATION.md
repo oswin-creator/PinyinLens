@@ -1,16 +1,16 @@
-# Glint AX Candidate Validation
+# PinyinLens AX Candidate Validation
 
 - 状态：现行
 - 最近校准：2026-11-17
 - 验证环境：Apple M4 Pro、48GB、macOS 27.2.1（26B131）
 
-本文记录 Glint 使用的公开 Accessibility 候选结构、兼容边界和验证证据。候选
+本文记录 PinyinLens 使用的公开 Accessibility 候选结构、兼容边界和验证证据。候选
 运行规则、Profile、缓存和资源上限统一由
 [通用输入法与候选运行规则](GENERIC-INPUT-METHOD-ADAPTATION.md)定义。
 
 ## 结论
 
-Glint 通过 Accessibility 读取当前输入法候选，不使用截图、OCR 或键盘监听。
+PinyinLens 通过 Accessibility 读取当前输入法候选，不使用截图、OCR 或键盘监听。
 该方案可覆盖宿主 App 标准候选、独立输入法进程和不同候选实现，但 AX 节点层级
 不属于 Apple 文档化稳定契约，输入法升级后仍需回归。
 
@@ -83,7 +83,7 @@ Electron/Chromium 的合成键盘事件可能直接写入正文而不建立输�
 | 豆包冷读取 | 约 `45.7–47.9ms` |
 | 豆包热读取，选中 | p50 `4.156ms`，p95 `13.159ms` |
 | 豆包热读取，整行 | p50 `4.428ms`，p95 `8.106ms` |
-| 稳定候选 CPU | Glint 约 `1.3%`，豆包约 `1.2%` |
+| 稳定候选 CPU | PinyinLens 约 `1.3%`，豆包约 `1.2%` |
 
 AX 调用偶发出现数百毫秒长尾，极端样本曾超过 3 秒，因此不能将 AX 读取描述为
 始终零延迟。组合状态门控、单次消息超时、总读取预算和低频稳定轮询用于控制影响。
@@ -115,7 +115,7 @@ AX 调用偶发出现数百毫秒长尾，极端样本曾超过 3 秒，因此�
   索引与分组 frame 同步变化。正式监控链路中 HUD 随选中候选移动，展开多行、
   提交、切换输入源或进程退出后关闭，服务重启后恢复；独立 Profile 探测返回
   `isolatedSelectedChildGroups`。启用 Secure Input 后，即使独立探针仍能读取
-  候选栏，Glint HUD 仍保持关闭。
+  候选栏，PinyinLens HUD 仍保持关闭。
 - 微信 App `4.1.15 (270115)`，Apple 拼音与微信输入法 `3.0.0`：聚焦聊天输入区
   后会暴露 `chat_input_field` / `AXTextArea` 及其控件 frame，统一的目标 PID
   插入路径已完成真实运行验证。候选栏显示时，输入区字符数和 `AXValue` 为空、没有
@@ -127,11 +127,11 @@ AX 调用偶发出现数百毫秒长尾，极端样本曾超过 3 秒，因此�
   的完整 frame 做尾端避让，候选栏比 HUD 窄时再改为垂直净空。
 - 搜狗拼音：独立匿名候选列表的文字和位置读取；无高亮项时按能力降级。
 - 候选会话支持 Escape、提交、失焦、输入源切换和多行展开关闭。
-- 2026-10-26 发布快照：GlintMac 124 项测试、完整 `./scripts/test.sh`、
+- 2026-10-26 发布快照：PinyinLensMac 124 项测试、完整 `./scripts/test.sh`、
   Debug/Release arm64 构建和单实例 readiness 启动均通过。
-- 2026-10-30 0.6.0 候选读取回归：GlintMac 288 项、其余产品包 310 项、
+- 2026-10-30 0.6.0 候选读取回归：PinyinLensMac 288 项、其余产品包 310 项、
   Python 31 项和 Rime Lua 测试通过；Debug arm64 构建和单实例 readiness 启动通过。
-- 2026-11-17 讯飞支持回归：GlintMac 348 项、GlintCore 122 项及完整
+- 2026-11-17 讯飞支持回归：PinyinLensMac 348 项、PinyinLensCore 122 项及完整
   `./scripts/test.sh` 通过；Debug arm64 构建和单实例 readiness 启动通过。
 
 ## 已知边界

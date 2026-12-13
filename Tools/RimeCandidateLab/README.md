@@ -1,21 +1,21 @@
 # Rime Candidate Bridge Development Lab
 
 Development workspace for the Rime candidate bridge. The bridge is shipped as
-a production feature in both Debug and Release builds of Glint.
+a production feature in both Debug and Release builds of PinyinLens.
 
 The stock Squirrel candidate panel exposes one `AXTextArea` with no candidate
 children, candidate text, or selected-candidate semantics. Squirrel bundles
 `librime-lua`, which can read the engine candidate stream and selected index.
-This lab forwards that state to Glint over a local Unix domain socket.
+This lab forwards that state to PinyinLens over a local Unix domain socket.
 
 ## Architecture
 
 ```text
 Squirrel + librime-lua
-  └─ glint.candidate_bridge filter
+  └─ pinyinlens.candidate_bridge filter
        └─ RimeCandidateBridge relay
             └─ Unix domain socket
-                 └─ Glint RimeCandidateBridgeReceiver
+                 └─ PinyinLens RimeCandidateBridgeReceiver
 ```
 
 Candidate text travels only through process pipes and a user-only socket. The
@@ -26,7 +26,7 @@ index relative to the current Rime page. Each snapshot also carries a session
 ID, a monotonic sequence, and a heartbeat flag.
 
 The relay repeats its last protocol line once per second with `heartbeat: true`.
-Glint only uses a heartbeat to refresh a snapshot with the same session ID and
+PinyinLens only uses a heartbeat to refresh a snapshot with the same session ID and
 sequence. A stale session can therefore keep its current candidate alive
 without overwriting a newer candidate from another session.
 
@@ -36,7 +36,7 @@ during lazy iteration.
 
 ## Application integration
 
-Both Debug and Release builds of Glint provide the preferred installation path:
+Both Debug and Release builds of PinyinLens provide the preferred installation path:
 
 1. Build and launch with `./scripts/dev.sh`.
 2. Open `输入法支持`.
@@ -55,15 +55,15 @@ Release builds embed the same page, socket receiver, relay, and Lua resources.
 
 ```bash
 swift build --package-path Tools/RimeCandidateLab
-swift test --package-path Packages/GlintRimeRelayCore
-swift test --package-path Packages/GlintMac --filter RimeCandidateBridgeTests
-swift test --package-path Packages/GlintMac --filter SquirrelIntegrationServiceTests
-lua Tools/RimeCandidateLab/rime/tests/glint_json_test.lua
-lua Tools/RimeCandidateLab/rime/tests/glint_filter_test.lua
+swift test --package-path Packages/PinyinLensRimeRelayCore
+swift test --package-path Packages/PinyinLensMac --filter RimeCandidateBridgeTests
+swift test --package-path Packages/PinyinLensMac --filter SquirrelIntegrationServiceTests
+lua Tools/RimeCandidateLab/rime/tests/pinyinlens_json_test.lua
+lua Tools/RimeCandidateLab/rime/tests/pinyinlens_filter_test.lua
 ```
 
 The Xcode project also builds `RimeCandidateBridge` as a tool target and copies
-it to `Glint.app/Contents/Helpers/RimeCandidateBridge`. Development signing signs
+it to `PinyinLens.app/Contents/Helpers/RimeCandidateBridge`. Development signing signs
 the nested helper before signing the app.
 
 ## Manual lab setup
@@ -74,11 +74,11 @@ be merged automatically.
 Copy the relay into the path expected by the Lua adapter:
 
 ```bash
-relay_dir="$HOME/Library/Application Support/Glint/RimeCandidateSupport"
-mkdir -p "$relay_dir" "$HOME/Library/Rime/lua/glint"
+relay_dir="$HOME/Library/Application Support/PinyinLens/RimeCandidateSupport"
+mkdir -p "$relay_dir" "$HOME/Library/Rime/lua/pinyinlens"
 cp Tools/RimeCandidateLab/.build/debug/RimeCandidateBridge "$relay_dir/"
-cp Tools/RimeCandidateLab/rime/lua/glint/*.lua \
-  "$HOME/Library/Rime/lua/glint/"
+cp Tools/RimeCandidateLab/rime/lua/pinyinlens/*.lua \
+  "$HOME/Library/Rime/lua/pinyinlens/"
 ```
 
 Back up the target `<schema>.custom.yaml`, then merge this filter into its
@@ -86,7 +86,7 @@ existing `patch:` map:
 
 ```yaml
 patch:
-  engine/filters/@before 0: lua_filter@*glint.candidate_bridge
+  engine/filters/@before 0: lua_filter@*pinyinlens.candidate_bridge
 ```
 
 Do not replace unrelated `engine:` or filter-list configuration. Redeploy
@@ -125,11 +125,11 @@ Tools/RimeCandidateLab/.build/engine_console \
   '{Down}'
 ```
 
-To capture relay output without competing with Glint's live socket, set a
+To capture relay output without competing with PinyinLens's live socket, set a
 temporary socket:
 
 ```bash
-GLINT_RIME_BRIDGE_SOCKET="$tmp_dir/bridge.sock" \
+PINYINLENS_RIME_BRIDGE_SOCKET="$tmp_dir/bridge.sock" \
 Tools/RimeCandidateLab/.build/engine_console \
   "/Library/Input Methods/Squirrel.app/Contents/SharedSupport" \
   "$rime_user_dir" \
@@ -141,7 +141,7 @@ Tools/RimeCandidateLab/.build/engine_console \
 
 - Candidate text and selected index are available from Rime's final candidate
   stream.
-- Candidate geometry is not exposed by Lua, Squirrel AX, or CGWindow. Glint
+- Candidate geometry is not exposed by Lua, Squirrel AX, or CGWindow. PinyinLens
   falls back to the host input caret when the panel frame is unavailable.
 - `selectedText` is authoritative, and `selectedIndex` is optional page
   context.

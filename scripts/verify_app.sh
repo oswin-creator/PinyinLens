@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
-app_bundle="${1:-$repo_root/build/Build/Products/Debug/Glint.app}"
+app_bundle="${1:-$repo_root/build/Build/Products/Debug/PinyinLens.app}"
 info_plist="$app_bundle/Contents/Info.plist"
 
 if [[ ! -d "$app_bundle" ]]; then
@@ -23,7 +23,7 @@ if [[ "$minimum_system" != "15.0" ]]; then
 fi
 
 for relative_path in \
-  "Contents/Resources/CTranslate2Runtime/bin/libglintct2.dylib" \
+  "Contents/Resources/CTranslate2Runtime/bin/libpinyinlensct2.dylib" \
   "Contents/Resources/CTranslate2Runtime/runtime-lock.json" \
   "Contents/Helpers/RimeCandidateBridge" \
   "Contents/Resources/RimeCandidateBridge/candidate_bridge.lua" \
