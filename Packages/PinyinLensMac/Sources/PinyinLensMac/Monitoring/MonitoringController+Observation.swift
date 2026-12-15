@@ -392,55 +392,44 @@ extension MonitoringController {
                 committedText: committed
             )
         }
-        if CommittedTextExtractor.confirmsNoCommit(
-            before: sessionStartTextBeforeCaret,
-            beforeLocation: sessionStartCaretLocation,
-            after: snapshot.text,
-            afterLocation: snapshot.location
-        ),
-            let fallbackWord = lastObservedSelectedText?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
+        if let fallbackWord = lastObservedSelectedText?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
             !fallbackWord.isEmpty
         {
-            // Electron/browser IMEs often clear marked pinyin (or end
-            // composition) 10–30ms before inserting the committed Chinese
-            // word. Always wait the short confirmation window before
-            // deciding between commit and cancellation.
-            try? await Task.sleep(
-                nanoseconds: committedTextRecheckDelayNanoseconds
-            )
-            let recheck = committedTextSnapshotForDiff()
-            if let committed = CommittedTextExtractor.extractCommittedText(
+            if CommittedTextExtractor.confirmsNoCommit(
                 before: sessionStartTextBeforeCaret,
                 beforeLocation: sessionStartCaretLocation,
-                after: recheck.text,
-                afterLocation: recheck.location,
-                fallbackCandidate: nil
+                after: snapshot.text,
+                afterLocation: snapshot.location
             ) {
-                return CandidateSessionEnd(
-                    reason: .committed,
-                    committedText: committed
+                // Electron/browser IMEs often clear marked pinyin (or end
+                // composition) 10–30ms before inserting the committed Chinese
+                // word. Wait briefly and re-read once to catch the full word
+                // from AX when available.
+                try? await Task.sleep(
+                    nanoseconds: committedTextRecheckDelayNanoseconds
                 )
+                let recheck = committedTextSnapshotForDiff()
+                if let committed = CommittedTextExtractor.extractCommittedText(
+                    before: sessionStartTextBeforeCaret,
+                    beforeLocation: sessionStartCaretLocation,
+                    after: recheck.text,
+                    afterLocation: recheck.location,
+                    fallbackCandidate: nil
+                ) {
+                    return CandidateSessionEnd(
+                        reason: .committed,
+                        committedText: committed
+                    )
+                }
             }
-            if let before = sessionStartTextBeforeCaret,
-                let after = recheck.text,
-                before.count > after.count,
-                before.hasPrefix(after)
-            {
-                return CandidateSessionEnd(
-                    reason: .cancelled,
-                    committedText: nil
-                )
-            }
-            if allowsObservedCandidateFallback {
-                return CandidateSessionEnd(
-                    reason: .committed,
-                    committedText: fallbackWord
-                )
-            }
+            // Whether AX lagged behind a two-step commit or the user committed
+            // a preedit word via punctuation (so the AX diff only saw "？"/"，"),
+            // a non-empty highlighted Chinese candidate must never fall through
+            // into `.cancelled`.
             return CandidateSessionEnd(
-                reason: .cancelled,
-                committedText: nil
+                reason: .committed,
+                committedText: fallbackWord
             )
         }
         return CandidateSessionEnd(

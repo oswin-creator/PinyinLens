@@ -653,10 +653,10 @@ final class SogouCommitMonitoringTests: XCTestCase {
         )
     }
 
-    /// When marked pinyin disappears and the text before the caret provably
-    /// shrinks (`"今天xuexi"` -> `"今天"`), the session ended via Esc or
-    /// deletion and must be classified `.cancelled` without queueing a word.
-    func testMarkedPinyinClearedIsCancelled()
+    /// When marked pinyin disappears in an Electron/browser two-step commit
+    /// (`"今天xuexi"` -> `"今天"` before `insertText` reaches AX), fall back
+    /// to the observed highlighted candidate instead of dropping the word.
+    func testMarkedPinyinClearedFallsBackToCandidateInsteadOfDropping()
         async throws
     {
         let focus = SogouCommitFocus(
@@ -683,19 +683,13 @@ final class SogouCommitMonitoringTests: XCTestCase {
         _ = await controller.tick()
 
         try await waitUntilSogouCommitTest {
-            !recorder.endedEvents().isEmpty
+            !recorder.translatedCommittedWords().isEmpty
         }
-        try await Task.sleep(for: .milliseconds(150))
 
         let ended = recorder.endedEvents()
         XCTAssertEqual(ended.count, 1)
-        XCTAssertEqual(ended.first?.reason, .cancelled)
-        XCTAssertEqual(ended.first?.immediate, true)
-        XCTAssertTrue(
-            recorder.committedWordEvents().isEmpty,
-            "A confirmed cancellation must not queue any word"
-        )
-        XCTAssertTrue(engine.requestedTexts.isEmpty)
+        XCTAssertEqual(ended.first?.reason, .committed)
+        XCTAssertEqual(recorder.translatedCommittedWords().first?.sourceText, "学")
     }
 
     /// When a lagging Electron/browser AX tree still reports unchanged text
@@ -732,5 +726,46 @@ final class SogouCommitMonitoringTests: XCTestCase {
         }
         XCTAssertEqual(recorder.endedEvents().first?.reason, .committed)
         XCTAssertEqual(recorder.translatedCommittedWords().first?.sourceText, "学")
+    }
+
+    /// Committing a preedit word by pressing punctuation (e.g. "？" / "，")
+    /// produces a punctuation-only AX diff; it must fall back to the observed
+    /// highlighted candidate instead of being dropped as `.cancelled`.
+    func testPunctuationCommitAfterPreeditFallsBackToCandidate()
+        async throws
+    {
+        let focus = SogouCommitFocus(
+            textScript: ["你再检查一下", "你再检查一下？", "你再检查一下？"]
+        )
+        let candidates = SogouCommitCandidates()
+        candidates.setRow(["一下", "一夏"], selectedIndex: 0)
+        let engine = SogouCommitTranslationEngine()
+        let controller = await makeSogouCommitController(
+            focus: focus,
+            candidates: candidates,
+            engine: engine,
+            recheckDelayNanoseconds: 0
+        )
+        let recorder = SogouCommitEventRecorder()
+        let collector = startSogouCommitEventCollection(
+            controller,
+            recorder: recorder
+        )
+        defer { collector.cancel() }
+
+        _ = await controller.tick()
+        candidates.setMissing(true)
+        _ = await controller.tick()
+        _ = await controller.tick()
+
+        try await waitUntilSogouCommitTest {
+            !recorder.translatedCommittedWords().isEmpty
+        }
+
+        XCTAssertEqual(recorder.endedEvents().first?.reason, .committed)
+        XCTAssertEqual(
+            recorder.translatedCommittedWords().first?.sourceText,
+            "一下"
+        )
     }
 }
