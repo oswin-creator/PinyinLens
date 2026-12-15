@@ -506,7 +506,7 @@ final class HUDControllerTests: XCTestCase {
 
         let anchor = safeCandidateRect(screen: screen)
         var ids: [UUID] = []
-        for index in 0..<5 {
+        for index in 0..<(HUDController.maximumCommittedCards + 1) {
             let id = UUID()
             ids.append(id)
             hud.upsertCommittedCard(
@@ -519,8 +519,8 @@ final class HUDControllerTests: XCTestCase {
             )
         }
 
-        XCTAssertEqual(HUDController.maximumCommittedCards, 4)
-        XCTAssertEqual(hud.contentModel.committedCards.count, 4)
+        XCTAssertEqual(HUDController.maximumCommittedCards, 6)
+        XCTAssertEqual(hud.contentModel.committedCards.count, 6)
         XCTAssertEqual(
             hud.contentModel.committedCards.map(\.id),
             Array(ids.dropFirst())

@@ -13,7 +13,7 @@ public final class HUDController {
 
     /// Most committed-word cards kept on screen at once; the oldest card is
     /// evicted (with its countdown) when a fifth would arrive.
-    public static let maximumCommittedCards = 4
+    public static let maximumCommittedCards = 6
     /// Fallback cleanup so a pending card whose translation never arrives
     /// cannot stay on screen forever.
     static let pendingCommittedCardTimeout: TimeInterval = 4.5

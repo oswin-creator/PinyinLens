@@ -144,7 +144,7 @@ public actor MonitoringController {
 
     /// Maximum number of committed-word translations that may run at the
     /// same time. Beyond this the oldest queued entry is evicted.
-    static let committedWordMaximumConcurrent = 4
+    static let committedWordMaximumConcurrent = 6
 
     /// Grace period for a single committed-word translation.
     static let committedWordTimeout: Duration = .milliseconds(4_000)

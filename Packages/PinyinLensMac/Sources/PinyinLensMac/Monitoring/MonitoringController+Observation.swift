@@ -320,7 +320,7 @@ extension MonitoringController {
         }
         return await resolveCommittedWordEnd(
             fallbackReason: .cancelled,
-            allowsObservedCandidateFallback: false
+            allowsObservedCandidateFallback: true
         )
     }
 
