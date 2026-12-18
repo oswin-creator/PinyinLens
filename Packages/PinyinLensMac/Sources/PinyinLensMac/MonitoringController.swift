@@ -127,6 +127,7 @@ public actor MonitoringController {
         let id: UUID
         let sourceText: String
         let anchorRect: CGRect?
+        let geometry: CommittedWordPresentationGeometry
         var task: Task<Void, Never>?
     }
     /// In-flight committed-word translation tasks keyed by entry id. Tasks

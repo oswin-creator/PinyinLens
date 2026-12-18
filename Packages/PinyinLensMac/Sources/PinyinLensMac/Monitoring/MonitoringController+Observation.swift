@@ -588,6 +588,9 @@ extension MonitoringController {
         startCommittedWordTranslationIfNeeded(
             text: word,
             anchorRect: committedWordAnchorRect() ?? snapshot.caretRect,
+            geometry: committedWordPresentationGeometry(
+                fallbackCaretRect: snapshot.caretRect
+            ),
             hostProcessIdentifier: snapshot.processIdentifier
         )
         // Advance the diff baseline immediately: the word above is now

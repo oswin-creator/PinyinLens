@@ -43,6 +43,27 @@ public final class HUDPresentationModel {
     /// own fade-out countdown in `HUDController`.
     public var committedCards: [HUDCommittedCard] = []
 
+    /// Live items that are actually rendered: when the selected-only
+    /// fallback is active, the selected item is shown by itself.
+    var displayedItems: [HUDItem] {
+        guard showsOnlySelectedItem else {
+            return items
+        }
+        guard
+            let selected = items.first(where: \.isSelected)
+        else {
+            return items
+        }
+        return [
+            HUDItem(
+                id: selected.id,
+                number: selected.number,
+                text: selected.text,
+                isSelected: true
+            )
+        ]
+    }
+
     public init(
         text: String,
         appearance: HUDAppearance,
@@ -67,7 +88,7 @@ struct HUDLiveView: View {
 
     var body: some View {
         HUDItemRow(
-            items: displayedItems,
+            items: model.displayedItems,
             layoutStyle: model.layoutStyle,
             appearance: model.appearance,
             backgroundOpacity: model.backgroundOpacity,
@@ -80,24 +101,5 @@ struct HUDLiveView: View {
             maxWidth: .infinity,
             alignment: .leading
         )
-    }
-
-    private var displayedItems: [HUDItem] {
-        guard model.showsOnlySelectedItem else {
-            return model.items
-        }
-        guard
-            let selected = model.items.first(where: \.isSelected)
-        else {
-            return model.items
-        }
-        return [
-            HUDItem(
-                id: selected.id,
-                number: selected.number,
-                text: selected.text,
-                isSelected: true
-            )
-        ]
     }
 }

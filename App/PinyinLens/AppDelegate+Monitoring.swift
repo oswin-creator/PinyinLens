@@ -203,23 +203,31 @@ extension AppDelegate {
                 reason: reason,
                 immediate: immediate
             )
-        case .committedWordPending(let id, let sourceText, let anchorRect):
+        case .committedWordPending(
+            let id,
+            let sourceText,
+            let anchorRect,
+            let geometry
+        ):
             hudEventCoordinator.committedWordPending(
                 id: id,
                 sourceText: sourceText,
-                anchorRect: anchorRect
+                anchorRect: anchorRect,
+                geometry: geometry
             )
         case .committedWordTranslated(
             let id,
             let sourceText,
             let translation,
-            let anchorRect
+            let anchorRect,
+            let geometry
         ):
             hudEventCoordinator.committedWordTranslated(
                 id: id,
                 sourceText: sourceText,
                 translation: translation,
-                anchorRect: anchorRect
+                anchorRect: anchorRect,
+                geometry: geometry
             )
         case .committedWordFailed(let id, let sourceText):
             hudEventCoordinator.committedWordFailed(

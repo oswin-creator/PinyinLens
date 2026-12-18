@@ -279,6 +279,68 @@ struct HUDLayoutPlan {
         return width
     }
 
+    /// Local panel-space frames of each visible glass capsule, in drawing
+    /// order. Coordinates use AppKit's bottom-left origin: `y` is zero and
+    /// every capsule spans the full panel height. Transparent inter-window
+    /// spacing and the trailing measurement safety padding are excluded so
+    /// mouse hit testing matches the rendered surfaces.
+    @MainActor
+    static func capsuleLocalRects(
+        for items: [HUDItem],
+        layoutStyle: HUDLayoutStyle,
+        appearance: HUDAppearance = .default,
+        anchoredSourceText: String? = nil,
+        committedCards: [HUDCommittedCard] = []
+    ) -> [CGRect] {
+        let plan = HUDLayoutPlan(
+            itemCount: items.count,
+            layoutStyle: layoutStyle,
+            appearance: appearance
+        )
+        let hasAnchor =
+            anchoredSourceText.map { !$0.isEmpty } ?? false
+        let hasLiveWindow = hasAnchor || !items.isEmpty
+        let textFont = NSFont.systemFont(
+            ofSize: plan.metrics.textFontSize,
+            weight: .medium
+        )
+        var windowWidths: [CGFloat] = []
+        if !committedCards.isEmpty {
+            for card in committedCards {
+                windowWidths.append(
+                    committedCardWindowWidth(
+                        card,
+                        plan: plan,
+                        textFont: textFont
+                    )
+                )
+            }
+        }
+        if hasLiveWindow {
+            windowWidths.append(
+                liveCandidatesWindowWidth(
+                    items,
+                    anchoredSourceText:
+                        hasAnchor ? anchoredSourceText : nil,
+                    plan: plan
+                )
+            )
+        }
+        guard !windowWidths.isEmpty else { return [] }
+        let spacing = plan.metrics.committedCardWindowSpacing
+        var x: CGFloat = 0
+        return windowWidths.map { width in
+            let rect = CGRect(
+                x: x,
+                y: 0,
+                width: width,
+                height: plan.panelHeight
+            )
+            x += width + spacing
+            return rect
+        }
+    }
+
     /// Width of the live-candidates window: the legacy single-window
     /// content measurement (outer padding, optional anchored source and all
     /// items with their spacing) kept byte-for-byte identical.

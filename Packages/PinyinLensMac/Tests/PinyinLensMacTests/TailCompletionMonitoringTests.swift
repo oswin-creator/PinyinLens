@@ -302,7 +302,8 @@ private final class MonitoringEventRecorder: Sendable {
             guard case .committedWordPending(
                 let id,
                 let sourceText,
-                let anchorRect
+                let anchorRect,
+                _
             ) = event
             else { return nil }
             return (id, sourceText, anchorRect)
@@ -320,7 +321,8 @@ private final class MonitoringEventRecorder: Sendable {
                 let id,
                 let sourceText,
                 let translation,
-                let anchorRect
+                let anchorRect,
+                _
             ) = event
             else { return nil }
             return (id, sourceText, translation, anchorRect)

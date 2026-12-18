@@ -285,7 +285,8 @@ private final class QueueEventRecorder: Sendable {
             guard case .committedWordPending(
                 let id,
                 let sourceText,
-                let anchorRect
+                let anchorRect,
+                _
             ) = event
             else { return nil }
             return (id, sourceText, anchorRect)
@@ -303,7 +304,8 @@ private final class QueueEventRecorder: Sendable {
                 let id,
                 let sourceText,
                 let translation,
-                let anchorRect
+                let anchorRect,
+                _
             ) = event
             else { return nil }
             return (id, sourceText, translation, anchorRect)

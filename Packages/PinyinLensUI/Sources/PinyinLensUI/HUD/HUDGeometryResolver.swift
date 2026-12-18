@@ -357,6 +357,25 @@ struct HUDGeometryResolver {
         )
     }
 
+    /// Bounds used for placement decisions. The top, left and right edges
+    /// keep following the system visible frame (so the HUD stays clear of
+    /// the menu bar), while the bottom edge extends to the display's full
+    /// frame. `visibleFrame` excludes a visible Dock, which previously made
+    /// the HUD flip above the candidate bar while the input still visibly
+    /// sat well above the screen bottom.
+    static func placementBounds(
+        visibleFrame: CGRect,
+        screenFrame: CGRect
+    ) -> CGRect {
+        let bottomEdge = min(visibleFrame.minY, screenFrame.minY)
+        return CGRect(
+            x: visibleFrame.minX,
+            y: bottomEdge,
+            width: visibleFrame.width,
+            height: max(0, visibleFrame.maxY - bottomEdge)
+        )
+    }
+
     private func screenContext(
         for request: HUDPresentationRequest
     ) -> ResolvedScreenContext? {
@@ -445,6 +464,10 @@ struct HUDGeometryResolver {
         candidateOriginX: CGFloat,
         hidesOnAutomaticFlip: Bool = false
     ) -> HUDLayoutResult {
+        let placementBounds = Self.placementBounds(
+            visibleFrame: context.screen.visibleFrame,
+            screenFrame: context.screen.frame
+        )
         let stablePlacesBelow =
             resolvedScreenFrame == context.screen.frame
             ? previousPlacesBelow
@@ -460,7 +483,7 @@ struct HUDGeometryResolver {
         let layout = HUDLayout.placement(
             near: context.candidateRect,
             panelSize: panelSize,
-            visibleFrame: context.screen.visibleFrame,
+            visibleFrame: placementBounds,
             position: position,
             spacing: spacing,
             horizontalOrigin: context.fixedOriginX,

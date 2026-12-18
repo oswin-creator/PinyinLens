@@ -282,6 +282,7 @@ private final class SogouCommitEventRecorder: Sendable {
             guard case .committedWordPending(
                 let id,
                 let sourceText,
+                _,
                 _
             ) = event
             else { return nil }
@@ -299,6 +300,7 @@ private final class SogouCommitEventRecorder: Sendable {
                 let id,
                 let sourceText,
                 let translation,
+                _,
                 _
             ) = event
             else { return nil }

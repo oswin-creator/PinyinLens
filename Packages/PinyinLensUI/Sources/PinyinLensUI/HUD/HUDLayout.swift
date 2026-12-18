@@ -3,8 +3,7 @@ import PinyinLensCore
 
 enum HUDPlacementMode: Equatable {
     case candidate
-    case candidateTrailing
-    case rightOfCaret
+    case upperRightOfCaret
     case rightOfCandidate
     case leftOfCandidate
     case verticalClearance
@@ -25,6 +24,7 @@ enum HUDLayout {
     private static let minimumFallbackInputRowClearance: CGFloat = 24
     private static let fallbackInputRowClearanceRatio: CGFloat = 0.75
     private static let inputFieldOverlapTolerance: CGFloat = 2
+    private static let minimumCaretLineHeight: CGFloat = 16
 
     static func placement(
         near candidateRect: CGRect,
@@ -142,17 +142,53 @@ enum HUDLayout {
         )
         if position == .automatic,
             let inputCaretRect,
-            overlapsInputLine(baseFrame, caret: inputCaretRect),
-            baseX < inputCaretRect.maxX + gap
+            overlapsInputLine(baseFrame, caret: inputCaretRect)
         {
-            // LTR input text usually occupies the caret's left side. Keep the
-            // candidate spacing and move right; otherwise clear the whole
-            // input row vertically.
-            let rightOfCaret = inputCaretRect.maxX + gap
-            if rightOfCaret <= maximumX {
-                x = max(minimumX, rightOfCaret)
-                mode = .rightOfCaret
+            // Put the HUD above and to the right of the input line instead
+            // of on the caret's row. Near the bottom edge the candidate bar
+            // may be flipped above the input, so shifting only horizontally
+            // would cover the freshly typed text. Even when the candidate
+            // bar already sits to the right of the caret, keep its horizontal
+            // alignment but still raise the HUD off the input row. Clamp the
+            // horizontal shift so bottom-right inputs get the same raised
+            // placement.
+            let lineHeight = max(
+                inputCaretRect.height,
+                Self.minimumCaretLineHeight
+            )
+            let raisedX = max(
+                minimumX,
+                min(
+                    max(
+                        baseX,
+                        inputCaretRect.maxX + gap + horizontalOffset
+                    ),
+                    maximumX
+                )
+            )
+            let raisedY = inputCaretRect.maxY + lineHeight + gap
+            let clampedRaisedY = max(
+                minimumY,
+                min(raisedY, maximumY)
+            )
+            let raisedFrame = CGRect(
+                x: raisedX,
+                y: clampedRaisedY,
+                width: panelSize.width,
+                height: panelSize.height
+            )
+            let surfaceRect = candidateSurfaceRect ?? candidateRect
+            if raisedY <= maximumY + 0.5,
+                raisedFrame.minY >= inputCaretRect.maxY,
+                !surfaceRect.intersects(raisedFrame)
+            {
+                x = raisedX
+                y = clampedRaisedY
+                mode = .upperRightOfCaret
             } else {
+                // The upper-right spot is blocked (for example by the
+                // candidate bar near the top edge); clear the input row in
+                // the direction away from the candidate bar.
                 let clearAbove = inputCaretRect.maxY + gap
                 let clearBelow =
                     inputCaretRect.minY - panelSize.height - gap
@@ -169,33 +205,15 @@ enum HUDLayout {
             position == .automatic
             && desiredPlacesBelow
             && !placesBelow
-        if automaticallyFlippedAbove,
-            inputCaretRect == nil,
-            inputFieldIsFlipped != true,
-            let candidateSurfaceRect
-        {
-            let trailingX = trailingCandidateOriginX(
-                candidateSurfaceRect,
-                panelWidth: panelSize.width,
-                gap: gap
-            )
-            if let trailingX, trailingX > x {
-                x = max(
-                    minimumX,
-                    min(trailingX, maximumX)
-                )
-                mode = .candidateTrailing
-            } else if trailingX == nil {
-                let clearedY =
-                    above
-                    + inputRowClearance(for: candidateSurfaceRect)
-                if clearedY + panelSize.height
-                    <= visibleFrame.maxY
-                {
-                    y = clearedY
-                    mode = .verticalClearance
-                }
-            }
+        if automaticallyFlippedAbove, inputCaretRect == nil {
+            // No caret (common in web editors). The first line above the
+            // candidate window may contain the composition, across its full
+            // width. Reserve that line plus one line of breathing room.
+            let surface = candidateSurfaceRect ?? candidateRect
+            let row = inputRowClearance(for: surface)
+            let clearedY = max(candidateRect.maxY, surface.maxY) + gap + 2 * row
+            y = min(clearedY, maximumY)
+            mode = .verticalClearance
         }
         var candidateSide: HUDCandidateSide?
         if position == .automatic,
@@ -225,7 +243,6 @@ enum HUDLayout {
         var frame = CGRect(origin: CGPoint(x: x, y: y), size: panelSize)
         var overlapsTyping = false
         if position == .automatic, let inputCaretRect,
-            frame.minX < inputCaretRect.maxX + gap,
             overlapsInputLine(frame, caret: inputCaretRect)
         {
             // Side placements and screen-edge clamping can move the panel
@@ -246,26 +263,8 @@ enum HUDLayout {
                 overlapsTyping = true
             }
         }
-        if horizontalOffset > 0 {
-            // Right-side placements shift further right to clear the caret.
-            // `.candidate` and `.verticalClearance` already carry the offset
-            // in baseX; left-side placements stay put so they cannot be
-            // pushed onto the candidate surface. The shift always clamps to
-            // the visible frame so the panel never leaves the screen.
-            var shiftedX = x
-            switch mode {
-            case .rightOfCaret, .candidateTrailing, .rightOfCandidate:
-                shiftedX = x + horizontalOffset
-            case .candidate, .verticalClearance, .leftOfCandidate:
-                break
-            }
-            shiftedX = max(minimumX, min(shiftedX, maximumX))
-            if shiftedX != frame.minX {
-                frame = CGRect(
-                    origin: CGPoint(x: shiftedX, y: frame.minY),
-                    size: panelSize
-                )
-            }
+        if mode == .rightOfCandidate {
+            frame.origin.x = min(maximumX, frame.minX + horizontalOffset)
         }
         return HUDLayoutResult(
             frame: frame,
@@ -297,23 +296,6 @@ enum HUDLayout {
             && frame.maxY > caret.minY
     }
 
-    private static func trailingCandidateOriginX(
-        _ candidateSurfaceRect: CGRect,
-        panelWidth: CGFloat,
-        gap: CGFloat
-    ) -> CGFloat? {
-        let availableWidth =
-            candidateSurfaceRect.width - gap
-        guard
-            candidateSurfaceRect.width > 0,
-            availableWidth >= panelWidth
-        else {
-            return nil
-        }
-        return candidateSurfaceRect.maxX
-            - gap
-            - panelWidth
-    }
 
     private static func inputRowClearance(
         for candidateRect: CGRect

@@ -11,6 +11,17 @@ public final class HUDController {
         static let staleOpacity = 0.3
     }
 
+    private enum PointerMetrics {
+        static let dragThreshold: CGFloat = 2
+        static let trackingIntervalNanoseconds: UInt64 = 16_000_000
+    }
+
+    private struct PointerDragState {
+        let startMouseLocation: CGPoint
+        let startOrigin: CGPoint
+        var hasMoved = false
+    }
+
     /// Most committed-word cards kept on screen at once; the oldest card is
     /// evicted (with its countdown) when a fifth would arrive.
     public static let maximumCommittedCards = 6
@@ -66,10 +77,16 @@ public final class HUDController {
     private var cardTimers: [UUID: Task<Void, Never>] = [:]
     private var cardPendingTimers: [UUID: Task<Void, Never>] = [:]
     private var cardTimerGenerations: [UUID: UInt64] = [:]
-    private var lastCommittedAnchorRect: CGRect?
     // Last resolved request, used to re-measure the panel when cards are
     // added or expire without a fresh live presentation.
     private var lastResolvedRequest: HUDPresentationRequest?
+    // Pointer drag state. `manualOrigin` is the bottom-left origin chosen by
+    // the user for the current visible presentation; it overrides automatic
+    // placement until the panel fully hides.
+    private var pointerDrag: PointerDragState?
+    private var manualOrigin: CGPoint?
+    private var manualScreenFrame: NSRect?
+    private var pointerTrackingTask: Task<Void, Never>?
 
     private static var animationsAreSuppressed: Bool {
         !NSApplication.shared.isRunning
@@ -83,7 +100,7 @@ public final class HUDController {
             backgroundOpacity: 0.8,
             animatesTransitions: !Self.animationsAreSuppressed
         )
-        let panel = NSPanel(
+        let panel = HUDPanel(
             contentRect: NSRect(origin: .zero, size: panelSize),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -97,7 +114,7 @@ public final class HUDController {
         panel.ignoresMouseEvents = true
         panel.isReleasedWhenClosed = false
         panel.alphaValue = 0
-        let hostingView = NSHostingView(
+        let hostingView = HUDInteractiveHostingView(
             rootView: HUDLiveView(model: contentModel)
         )
         // HUDGeometryResolver owns the panel geometry. Without this,
@@ -107,6 +124,18 @@ public final class HUDController {
         panel.contentView = hostingView
         self.contentModel = contentModel
         self.panel = panel
+        hostingView.hitRegionProvider = { [weak self] in
+            self?.currentHitRegions() ?? .empty
+        }
+        hostingView.onMouseDown = { [weak self] in
+            self?.beginUserDrag(at: NSEvent.mouseLocation)
+        }
+        hostingView.onMouseDragged = { [weak self] in
+            self?.updateUserDrag(to: NSEvent.mouseLocation)
+        }
+        hostingView.onMouseUp = { [weak self] in
+            self?.endUserDrag()
+        }
         geometryResolver.horizontalOffset = horizontalOffset
     }
 
@@ -123,6 +152,174 @@ public final class HUDController {
             Self.horizontalOffsetUpperBound
         )
         geometryResolver.horizontalOffset = horizontalOffset
+    }
+
+    // MARK: - Pointer hit regions & manual dragging
+
+    /// Frames of the visible glass capsules in panel-local AppKit
+    /// coordinates. Only these surfaces accept a drag; transparent gaps,
+    /// rounded-out corners and trailing measurement padding remain
+    /// click-through.
+    func currentHitRegions() -> HUDHitRegions {
+        HUDHitRegions(
+            capsuleRects: HUDLayoutPlan.capsuleLocalRects(
+                for: contentModel.displayedItems,
+                layoutStyle: contentModel.layoutStyle,
+                appearance: contentModel.appearance,
+                anchoredSourceText: contentModel.anchoredSourceText,
+                committedCards: contentModel.committedCards
+            )
+        )
+    }
+
+    func beginUserDrag(at mouseLocation: CGPoint) {
+        guard panel.isVisible, pointerDrag == nil else { return }
+        panel.ignoresMouseEvents = false
+        pointerDrag = PointerDragState(
+            startMouseLocation: mouseLocation,
+            startOrigin: panel.frame.origin
+        )
+    }
+
+    func updateUserDrag(to mouseLocation: CGPoint) {
+        guard var drag = pointerDrag else { return }
+        let deltaX = mouseLocation.x - drag.startMouseLocation.x
+        let deltaY = mouseLocation.y - drag.startMouseLocation.y
+        if !drag.hasMoved,
+            hypot(deltaX, deltaY) < PointerMetrics.dragThreshold
+        {
+            return
+        }
+        drag.hasMoved = true
+        pointerDrag = drag
+        let proposedOrigin = CGPoint(
+            x: drag.startOrigin.x + deltaX,
+            y: drag.startOrigin.y + deltaY
+        )
+        let panelCenter = CGPoint(
+            x: panel.frame.midX,
+            y: panel.frame.midY
+        )
+        let screen =
+            screen(containing: mouseLocation)
+            ?? screen(containing: panelCenter)
+            ?? NSScreen.main
+        let bounds = screen?.visibleFrame
+        let clampedOrigin = Self.clampedOrigin(
+            proposedOrigin,
+            panelSize: panel.frame.size,
+            within: bounds
+        )
+        manualOrigin = clampedOrigin
+        manualScreenFrame = bounds
+        if panel.frame.origin != clampedOrigin {
+            panel.setFrame(
+                NSRect(origin: clampedOrigin, size: panel.frame.size),
+                display: true
+            )
+        }
+    }
+
+    func endUserDrag() {
+        pointerDrag = nil
+        refreshPointerPassthrough(at: NSEvent.mouseLocation)
+    }
+
+    func refreshPointerPassthrough(at screenPoint: CGPoint) {
+        guard panel.isVisible else {
+            panel.ignoresMouseEvents = true
+            return
+        }
+        guard pointerDrag == nil else {
+            panel.ignoresMouseEvents = false
+            return
+        }
+        let acceptsPointer = currentHitRegions().contains(
+            screenPoint: screenPoint,
+            panelFrame: panel.frame
+        )
+        let shouldIgnore = !acceptsPointer
+        if panel.ignoresMouseEvents != shouldIgnore {
+            panel.ignoresMouseEvents = shouldIgnore
+        }
+    }
+
+    private func screen(containing point: CGPoint) -> NSScreen? {
+        NSScreen.screens.first { $0.frame.contains(point) }
+    }
+
+    private static func clampedOrigin(
+        _ origin: CGPoint,
+        panelSize: CGSize,
+        within bounds: NSRect?
+    ) -> CGPoint {
+        guard let bounds else { return origin }
+        let maximumX = max(bounds.minX, bounds.maxX - panelSize.width)
+        let maximumY = max(bounds.minY, bounds.maxY - panelSize.height)
+        return CGPoint(
+            x: min(max(origin.x, bounds.minX), maximumX),
+            y: min(max(origin.y, bounds.minY), maximumY)
+        )
+    }
+
+    private func effectiveTargetFrame(for autoFrame: NSRect) -> NSRect {
+        guard let manualOrigin else { return autoFrame }
+        let panelCenter = CGPoint(
+            x: panel.frame.midX,
+            y: panel.frame.midY
+        )
+        let bounds =
+            manualScreenFrame
+            ?? screen(containing: panelCenter)?.visibleFrame
+            ?? NSScreen.main?.visibleFrame
+        let origin = Self.clampedOrigin(
+            manualOrigin,
+            panelSize: autoFrame.size,
+            within: bounds
+        )
+        return NSRect(origin: origin, size: autoFrame.size)
+    }
+
+    private var allowsAutomaticMovementAnimation: Bool {
+        !Self.animationsAreSuppressed
+            && manualOrigin == nil
+            && pointerDrag == nil
+    }
+
+    private func startPointerTrackingIfNeeded() {
+        guard pointerTrackingTask == nil else { return }
+        pointerTrackingTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                if let self {
+                    self.refreshPointerPassthrough(
+                        at: NSEvent.mouseLocation
+                    )
+                } else {
+                    return
+                }
+                do {
+                    try await Task.sleep(
+                        nanoseconds:
+                            PointerMetrics
+                            .trackingIntervalNanoseconds
+                    )
+                } catch {
+                    return
+                }
+            }
+        }
+    }
+
+    private func stopPointerTracking() {
+        pointerTrackingTask?.cancel()
+        pointerTrackingTask = nil
+        panel.ignoresMouseEvents = true
+    }
+
+    private func clearManualPlacement() {
+        pointerDrag = nil
+        manualOrigin = nil
+        manualScreenFrame = nil
     }
 
     public func beginUpdate() {
@@ -282,7 +479,20 @@ public final class HUDController {
         candidateLayoutOrientation:
             CandidateLayoutOrientation = .unknown
     ) {
-        guard let currentRequest else { return }
+        guard let currentRequest else {
+            guard panel.isVisible, !contentModel.committedCards.isEmpty else {
+                return
+            }
+            lastResolvedRequest = lastResolvedRequest?.updatingLayout(
+                screenRect: screenRect,
+                inputCaretRect: inputCaretRect,
+                inputFieldRect: inputFieldRect,
+                candidateSurfaceRect: candidateSurfaceRect,
+                candidateLayoutOrientation: candidateLayoutOrientation
+            )
+            refreshCommittedCardGeometry()
+            return
+        }
         let updated = currentRequest.updatingLayout(
             screenRect: screenRect,
             inputCaretRect: inputCaretRect,
@@ -345,6 +555,8 @@ public final class HUDController {
             panel.alphaValue = 1
             panel.orderFrontRegardless()
             displayedRevision = request.revision
+            startPointerTrackingIfNeeded()
+            refreshPointerPassthrough(at: NSEvent.mouseLocation)
             return
         }
         lastResolvedRequest = layout.request
@@ -352,6 +564,7 @@ public final class HUDController {
             hideForInputProtection(layout)
             return
         }
+        startPointerTrackingIfNeeded()
         let wasInputProtectionHidden = inputProtectionHidden
         inputProtectionHidden = false
         let update =
@@ -377,6 +590,8 @@ public final class HUDController {
         _ layout: HUDPresentationLayout
     ) {
         scheduler.cancelStaleDimming()
+        clearManualPlacement()
+        stopPointerTracking()
         inputProtectionHidden = true
         contentPresentationPending = false
         pendingLayoutRequest = nil
@@ -432,14 +647,17 @@ public final class HUDController {
             textOpacity: 1,
             animatesText: false
         )
+        let targetFrame = effectiveTargetFrame(for: layout.targetFrame)
         let entryOffset: CGFloat = layout.placesBelow ? 2 : -2
         let entryFrame =
             reduceMotion
-            ? layout.targetFrame
-            : layout.targetFrame.offsetBy(dx: 0, dy: entryOffset)
+            ? targetFrame
+            : targetFrame.offsetBy(dx: 0, dy: entryOffset)
         panel.setFrame(entryFrame, display: false)
         panel.alphaValue = reduceMotion ? 1 : 0
         panel.orderFrontRegardless()
+        startPointerTrackingIfNeeded()
+        refreshPointerPassthrough(at: NSEvent.mouseLocation)
         displayedRevision = layout.request.revision
         guard !reduceMotion else { return }
 
@@ -450,7 +668,7 @@ public final class HUDController {
             context.duration = Timing.enter
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().alphaValue = 1
-            panel.animator().setFrame(layout.targetFrame, display: true)
+            panel.animator().setFrame(targetFrame, display: true)
         } completionHandler: { [weak self] in
             guard let self else { return }
             Task { @MainActor in
@@ -507,10 +725,11 @@ public final class HUDController {
         // Commit content and geometry in one display pass so the old capsule
         // cannot appear clipped by the resized panel for a frame.
         panel.contentView?.layoutSubtreeIfNeeded()
-        if panel.frame != layout.targetFrame {
+        let targetFrame = effectiveTargetFrame(for: layout.targetFrame)
+        if panel.frame != targetFrame {
             movePanelFrame(
-                to: layout.targetFrame,
-                animated: !Self.animationsAreSuppressed
+                to: targetFrame,
+                animated: allowsAutomaticMovementAnimation
             )
         }
         displayedRevision = layout.request.revision
@@ -544,10 +763,12 @@ public final class HUDController {
             request,
             panelSize: panelSize
         ) {
-            if panel.frame != targetFrame {
+            lastResolvedRequest = request
+            let effectiveFrame = effectiveTargetFrame(for: targetFrame)
+            if panel.frame != effectiveFrame {
                 movePanelFrame(
-                    to: targetFrame,
-                    animated: !Self.animationsAreSuppressed
+                    to: effectiveFrame,
+                    animated: allowsAutomaticMovementAnimation
                 )
             }
             return
@@ -555,6 +776,7 @@ public final class HUDController {
         guard let layout = geometryResolver.resolve(request) else {
             return
         }
+        lastResolvedRequest = layout.request
         guard !layout.hidesHUD else {
             hideForInputProtection(layout)
             return
@@ -567,20 +789,22 @@ public final class HUDController {
             animatesText: false
         )
         panel.contentView?.layoutSubtreeIfNeeded()
-        if panel.frame != layout.targetFrame {
+        let targetFrame = effectiveTargetFrame(for: layout.targetFrame)
+        if panel.frame != targetFrame {
             movePanelFrame(
-                to: layout.targetFrame,
-                animated: !Self.animationsAreSuppressed
+                to: targetFrame,
+                animated: allowsAutomaticMovementAnimation
             )
         }
     }
 
     public func hide(animated: Bool = true) {
         cancelLinger()
+        clearManualPlacement()
+        stopPointerTracking()
         // The panel is going away; no committed card may keep a timer
         // alive or reappear with the next result.
         cancelAllCommittedCardTimers()
-        lastCommittedAnchorRect = nil
         lastResolvedRequest = nil
         if !contentModel.committedCards.isEmpty {
             withoutAnimation {
@@ -638,13 +862,15 @@ public final class HUDController {
         sourceText: String,
         translation: String?,
         anchorRect: CGRect?,
+        inputCaretRect: CGRect? = nil,
+        inputFieldRect: CGRect? = nil,
+        candidateSurfaceRect: CGRect? = nil,
+        candidateLayoutOrientation: CandidateLayoutOrientation = .unknown,
         lingerDuration: TimeInterval,
         keepMultiple: Bool
     ) {
         committedCardsKeepMultiple = keepMultiple
-        if let anchorRect {
-            lastCommittedAnchorRect = anchorRect
-        }
+        let isNewCommit = !contentModel.committedCards.contains { $0.id == id }
         cardLingerDuration = lingerDuration.isFinite
             ? max(0, lingerDuration)
             : 0
@@ -727,6 +953,17 @@ public final class HUDController {
         }
 
         if panel.isVisible {
+            // Only a new word moves the row. An older translation finishing
+            // out of order must never restore its previous input position.
+            if isNewCommit, let anchorRect, !anchorRect.isEmpty {
+                lastResolvedRequest = lastResolvedRequest?.updatingLayout(
+                    screenRect: anchorRect,
+                    inputCaretRect: inputCaretRect,
+                    inputFieldRect: inputFieldRect,
+                    candidateSurfaceRect: candidateSurfaceRect,
+                    candidateLayoutOrientation: candidateLayoutOrientation
+                )
+            }
             refreshCommittedCardGeometry()
             return
         }
@@ -748,10 +985,10 @@ public final class HUDController {
             layoutStyle: base?.layoutStyle ?? .selectedTranslations,
             appearance: base?.appearance ?? contentModel.appearance,
             screenRect: targetAnchor,
-            inputCaretRect: targetAnchor,
-            inputFieldRect: base?.inputFieldRect,
-            candidateSurfaceRect: nil,
-            candidateLayoutOrientation: .unknown,
+            inputCaretRect: inputCaretRect,
+            inputFieldRect: inputFieldRect ?? base?.inputFieldRect,
+            candidateSurfaceRect: candidateSurfaceRect,
+            candidateLayoutOrientation: candidateLayoutOrientation,
             position: base?.position ?? .automatic,
             spacing: base?.spacing ?? DisplayPreferences.defaultCandidateSpacing,
             opacity: base?.opacity ?? contentModel.backgroundOpacity,
@@ -1012,19 +1249,20 @@ public final class HUDController {
             return
         }
         panelSize = layout.panelSize
-        guard panel.frame != layout.targetFrame else { return }
+        let targetFrame = effectiveTargetFrame(for: layout.targetFrame)
+        guard panel.frame != targetFrame else { return }
         let animates =
             contentModel.animatesTransitions
-            && !Self.animationsAreSuppressed
+            && allowsAutomaticMovementAnimation
         guard animates else {
-            panel.setFrame(layout.targetFrame, display: true)
+            panel.setFrame(targetFrame, display: true)
             return
         }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = Timing.leave
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().setFrame(
-                layout.targetFrame,
+                targetFrame,
                 display: true
             )
         }
@@ -1107,4 +1345,55 @@ public final class HUDController {
         withTransaction(transaction, changes)
     }
 
+}
+
+/// Borderless HUD panel that never becomes key or main, so clicking a
+/// capsule to drag it cannot steal focus from the host editor or IME.
+private final class HUDPanel: NSPanel {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+}
+
+/// Persistent hosting view that limits mouse interaction to the visible
+/// capsule surfaces and reports drag events to `HUDController`.
+@MainActor
+private final class HUDInteractiveHostingView<Content: View>:
+    NSHostingView<Content>
+{
+    var hitRegionProvider: (() -> HUDHitRegions)?
+    var onMouseDown: (() -> Void)?
+    var onMouseDragged: (() -> Void)?
+    var onMouseUp: (() -> Void)?
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        // `hitTest` receives window-base coordinates for the window's
+        // content view; capsule rects use the same bottom-left local axes.
+        let localPoint = CGPoint(
+            x: point.x - frame.minX,
+            y: point.y - frame.minY
+        )
+        guard
+            hitRegionProvider?().contains(localPoint: localPoint)
+                ?? false
+        else {
+            return nil
+        }
+        return self
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        onMouseDown?()
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        onMouseDragged?()
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        onMouseUp?()
+    }
 }

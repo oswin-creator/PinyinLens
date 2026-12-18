@@ -43,7 +43,8 @@ final class HUDEventCoordinator {
         candidateLayoutOrientation:
             CandidateLayoutOrientation
     ) {
-        guard displayedRevision != nil else { return }
+        // A previous word can still be visible before this candidate's
+        // translation arrives. Forward its new position immediately.
         hud.updateLayout(
             screenRect: highlight.cgRect,
             inputCaretRect: inputCaretRect,
@@ -99,7 +100,8 @@ final class HUDEventCoordinator {
     func committedWordPending(
         id: UUID,
         sourceText: String,
-        anchorRect: CGRect?
+        anchorRect: CGRect?,
+        geometry: CommittedWordPresentationGeometry
     ) {
         let preferences = model.displayPreferences
         guard preferences.postCommitLingerDuration > 0 else {
@@ -111,6 +113,11 @@ final class HUDEventCoordinator {
             sourceText: sourceText,
             translation: nil,
             anchorRect: anchorRect,
+            inputCaretRect: geometry.inputCaretRect,
+            inputFieldRect: geometry.inputFieldRect,
+            candidateSurfaceRect: geometry.candidateSurfaceRect,
+            candidateLayoutOrientation:
+                geometry.candidateLayoutOrientation,
             lingerDuration: max(
                 0.5,
                 preferences.postCommitLingerDuration
@@ -123,7 +130,8 @@ final class HUDEventCoordinator {
         id: UUID,
         sourceText: String,
         translation: String,
-        anchorRect: CGRect?
+        anchorRect: CGRect?,
+        geometry: CommittedWordPresentationGeometry
     ) {
         let preferences = model.displayPreferences
         guard preferences.postCommitLingerDuration > 0 else {
@@ -134,6 +142,11 @@ final class HUDEventCoordinator {
             sourceText: sourceText,
             translation: translation,
             anchorRect: anchorRect,
+            inputCaretRect: geometry.inputCaretRect,
+            inputFieldRect: geometry.inputFieldRect,
+            candidateSurfaceRect: geometry.candidateSurfaceRect,
+            candidateLayoutOrientation:
+                geometry.candidateLayoutOrientation,
             lingerDuration: preferences.postCommitLingerDuration,
             keepMultiple: preferences.keepsCommittedWordCards
         )

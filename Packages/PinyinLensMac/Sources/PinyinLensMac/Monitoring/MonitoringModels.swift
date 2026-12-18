@@ -113,6 +113,31 @@ public enum CandidateEndReason: Sendable, Equatable {
     case contextChanged
 }
 
+/// Input and candidate geometry captured when a word commits. The HUD uses
+/// it when a committed card opens a panel that has no live preview, so the
+/// card is placed relative to the real input line instead of the candidate
+/// anchor alone.
+public struct CommittedWordPresentationGeometry:
+    Sendable, Equatable
+{
+    public let inputCaretRect: CGRect?
+    public let inputFieldRect: CGRect?
+    public let candidateSurfaceRect: CGRect?
+    public let candidateLayoutOrientation: CandidateLayoutOrientation
+
+    public init(
+        inputCaretRect: CGRect? = nil,
+        inputFieldRect: CGRect? = nil,
+        candidateSurfaceRect: CGRect? = nil,
+        candidateLayoutOrientation: CandidateLayoutOrientation = .unknown
+    ) {
+        self.inputCaretRect = inputCaretRect
+        self.inputFieldRect = inputFieldRect
+        self.candidateSurfaceRect = candidateSurfaceRect
+        self.candidateLayoutOrientation = candidateLayoutOrientation
+    }
+}
+
 public enum MonitoringEvent: Sendable {
     case status(String)
     case inputSourceChanged(InputMethodIdentity)
@@ -132,7 +157,8 @@ public enum MonitoringEvent: Sendable {
     case committedWordPending(
         id: UUID,
         sourceText: String,
-        anchorRect: CGRect?
+        anchorRect: CGRect?,
+        geometry: CommittedWordPresentationGeometry
     )
     /// The queued translation for a committed word finished. The HUD fills
     /// the placeholder card with `id` using `translation`.
@@ -140,7 +166,8 @@ public enum MonitoringEvent: Sendable {
         id: UUID,
         sourceText: String,
         translation: String,
-        anchorRect: CGRect?
+        anchorRect: CGRect?,
+        geometry: CommittedWordPresentationGeometry
     )
     /// The queued translation for a committed word failed or timed out. The
     /// HUD should remove the placeholder card with `id`.

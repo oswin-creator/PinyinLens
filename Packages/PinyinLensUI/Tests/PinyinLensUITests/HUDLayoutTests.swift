@@ -264,7 +264,7 @@ final class HUDLayoutTests: XCTestCase {
         XCTAssertTrue(placement.placesBelow)
     }
 
-    func testAutomaticPlacementMovesRightOfCaretWhenFlippedHUDWouldCoverInput() {
+    func testAutomaticPlacementMovesUpperRightOfCaretWhenFlippedHUDWouldCoverInput() {
         let placement = HUDLayout.placement(
             near: CGRect(x: 300, y: 20, width: 180, height: 32),
             panelSize: panelSize,
@@ -283,7 +283,16 @@ final class HUDLayoutTests: XCTestCase {
             357,
             accuracy: 0.001
         )
-        XCTAssertEqual(placement.placementMode, .rightOfCaret)
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(placement.placementMode, .upperRightOfCaret)
+        XCTAssertGreaterThanOrEqual(
+            placement.frame.minY,
+            60 + 24
+        )
     }
 
     func testAutomaticPlacementUsesRightSideForVerticalCandidateSurface() {
@@ -614,7 +623,7 @@ final class HUDLayoutTests: XCTestCase {
         XCTAssertEqual(placement.candidateSide, .left)
     }
 
-    func testAutomaticFlipWithoutCaretUsesCandidateTrailingEdge() {
+    func testAutomaticFlipWithoutCaretClearsInputEvenForWideCandidateBar() {
         let surfaceRect = CGRect(
             x: 100,
             y: 18,
@@ -630,15 +639,9 @@ final class HUDLayoutTests: XCTestCase {
         )
 
         XCTAssertFalse(placement.placesBelow)
-        XCTAssertEqual(
-            placement.frame.maxX,
-            surfaceRect.maxX - 7,
-            accuracy: 0.001
-        )
-        XCTAssertEqual(
-            placement.placementMode,
-            .candidateTrailing
-        )
+        XCTAssertEqual(placement.frame.minX, 120, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(placement.frame.minY, surfaceRect.maxY + 54)
+        XCTAssertEqual(placement.placementMode, .verticalClearance)
     }
 
     func testForcedAboveWithoutInputFlipStillAvoidsInputLetters() {
@@ -663,15 +666,9 @@ final class HUDLayoutTests: XCTestCase {
         )
 
         XCTAssertFalse(placement.placesBelow)
-        XCTAssertEqual(
-            placement.frame.maxX,
-            surfaceRect.maxX - 7,
-            accuracy: 0.001
-        )
-        XCTAssertEqual(
-            placement.placementMode,
-            .candidateTrailing
-        )
+        XCTAssertEqual(placement.frame.minX, 120, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(placement.frame.minY, surfaceRect.maxY + 54)
+        XCTAssertEqual(placement.placementMode, .verticalClearance)
     }
 
     func testAutomaticFlipWithoutCaretClearsInputRowWhenSurfaceIsNarrow() {
@@ -691,7 +688,7 @@ final class HUDLayoutTests: XCTestCase {
 
         XCTAssertFalse(placement.placesBelow)
         XCTAssertEqual(placement.frame.minX, 120, accuracy: 0.001)
-        XCTAssertEqual(placement.frame.minY, 86, accuracy: 0.001)
+        XCTAssertEqual(placement.frame.minY, 113, accuracy: 0.001)
         XCTAssertEqual(
             placement.placementMode,
             .verticalClearance
@@ -858,11 +855,8 @@ final class HUDLayoutTests: XCTestCase {
 
         XCTAssertFalse(placement.placesBelow)
         XCTAssertEqual(placement.frame.minX, 700, accuracy: 0.001)
-        XCTAssertEqual(placement.frame.minY, 59, accuracy: 0.001)
-        XCTAssertEqual(
-            placement.placementMode,
-            .candidate
-        )
+        XCTAssertGreaterThanOrEqual(placement.frame.minY, surfaceRect.maxY + 54)
+        XCTAssertEqual(placement.placementMode, .verticalClearance)
     }
 
     @MainActor
@@ -877,7 +871,7 @@ final class HUDLayoutTests: XCTestCase {
         let candidateX = screen.visibleFrame.minX + 300
         let candidateY =
             screen.frame.maxY
-            - screen.visibleFrame.minY
+            - screen.frame.minY
             - 52
         let surfaceRect = CGRect(
             x: screen.visibleFrame.minX + 100,
@@ -913,10 +907,9 @@ final class HUDLayoutTests: XCTestCase {
         let layout = try XCTUnwrap(resolver.resolve(request))
 
         XCTAssertFalse(layout.placesBelow)
-        XCTAssertEqual(
-            layout.targetFrame.maxX,
-            surfaceRect.maxX - 7,
-            accuracy: 0.5
+        XCTAssertEqual(layout.targetFrame.minX, candidateX, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(
+            layout.targetFrame.minY, screen.frame.maxY - surfaceRect.minY + 54
         )
     }
 
@@ -1018,7 +1011,7 @@ final class HUDLayoutTests: XCTestCase {
         XCTAssertFalse(layout.placesBelow)
     }
 
-    func testAutomaticPlacementKeepsCandidateAlignedRightOfCaret() {
+    func testAutomaticPlacementRaisesCandidateAlignedRightOfCaretAboveInputLine() {
         let placement = HUDLayout.placement(
             near: CGRect(x: 600, y: 20, width: 180, height: 32),
             panelSize: panelSize,
@@ -1037,7 +1030,54 @@ final class HUDLayoutTests: XCTestCase {
             600,
             accuracy: 0.001
         )
-        XCTAssertEqual(placement.placementMode, .candidate)
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            placement.placementMode,
+            .upperRightOfCaret
+        )
+        XCTAssertGreaterThanOrEqual(
+            placement.frame.minY,
+            60 + 24
+        )
+    }
+
+    func testRightAlignedCandidateRaisedAboveInputRowKeepsHorizontalOffset() {
+        let placement = HUDLayout.placement(
+            near: CGRect(x: 700, y: 20, width: 180, height: 32),
+            panelSize: panelSize,
+            visibleFrame: visibleFrame,
+            spacing: 7,
+            inputCaretRect: CGRect(
+                x: 350,
+                y: 60,
+                width: 0,
+                height: 24
+            ),
+            horizontalOffset: 18
+        )
+
+        XCTAssertEqual(
+            placement.placementMode,
+            .upperRightOfCaret
+        )
+        XCTAssertEqual(
+            placement.frame.minX,
+            718,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertLessThanOrEqual(
+            placement.frame.maxX,
+            visibleFrame.maxX
+        )
     }
 
     func testAutomaticPlacementKeepsCandidateAnchorWithoutInputOverlap() {
@@ -1081,7 +1121,12 @@ final class HUDLayoutTests: XCTestCase {
             907,
             accuracy: 0.001
         )
-        XCTAssertEqual(placement.placementMode, .rightOfCaret)
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(placement.placementMode, .upperRightOfCaret)
     }
 
     func testAutomaticPlacementClearsInputRowWhenRightSideCannotFit() {
@@ -1104,11 +1149,16 @@ final class HUDLayoutTests: XCTestCase {
         )
 
         XCTAssertEqual(
-            placement.frame.minY,
-            91,
+            placement.frame.minX,
+            100,
             accuracy: 0.001
         )
-        XCTAssertEqual(placement.placementMode, .verticalClearance)
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(placement.placementMode, .upperRightOfCaret)
         XCTAssertGreaterThanOrEqual(
             placement.frame.minY,
             60 + 24 + 7
@@ -1135,7 +1185,12 @@ final class HUDLayoutTests: XCTestCase {
             357,
             accuracy: 0.001
         )
-        XCTAssertEqual(placement.placementMode, .rightOfCaret)
+        XCTAssertEqual(
+            placement.frame.minY,
+            115,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(placement.placementMode, .upperRightOfCaret)
     }
 
     func testPresentationLayoutUpdatePreservesTranslationAndRevision() {
@@ -1447,7 +1502,7 @@ final class HUDLayoutTests: XCTestCase {
             screenRect: CGRect(
                 x: candidateX,
                 y: screen.frame.maxY
-                    - screen.visibleFrame.minY
+                    - screen.frame.minY
                     - 62,
                 width: 180,
                 height: 32
@@ -1461,7 +1516,7 @@ final class HUDLayoutTests: XCTestCase {
             screenRect: CGRect(
                 x: candidateX,
                 y: screen.frame.maxY
-                    - screen.visibleFrame.minY
+                    - screen.frame.minY
                     - 54,
                 width: 180,
                 height: 32
@@ -1498,7 +1553,7 @@ final class HUDLayoutTests: XCTestCase {
         XCTAssertFalse(placement.placesBelow)
         XCTAssertEqual(
             placement.frame.minY - nearBottom.maxY,
-            7,
+            7 + 48,
             accuracy: 0.001
         )
     }
@@ -1705,11 +1760,24 @@ final class HUDLayoutTests: XCTestCase {
         )
 
         XCTAssertTrue(placement.placesBelow)
+        // The upper-right slot is blocked by the top edge and candidate
+        // bar, so the HUD clears the input row below the caret instead of
+        // sitting on it.
         XCTAssertEqual(
-            nearTop.minY - placement.frame.maxY,
-            7,
+            placement.frame.maxY,
+            820 - 7,
             accuracy: 0.001
         )
+        XCTAssertEqual(
+            placement.frame.minY,
+            820 - panelSize.height - 7,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            placement.placementMode,
+            .verticalClearance
+        )
+        XCTAssertLessThanOrEqual(placement.frame.maxY, 820)
     }
 
     @MainActor
@@ -3034,6 +3102,255 @@ final class HUDLayoutTests: XCTestCase {
         hostingView.cacheDisplay(in: hostingView.bounds, to: bitmap)
         XCTAssertGreaterThan(bitmap.pixelsWide, 0)
         XCTAssertGreaterThan(bitmap.pixelsHigh, 0)
+    }
+
+    // MARK: - Placement bounds, upper-right fallback & capsule hit regions
+
+    @MainActor
+    func testPlacementBoundsExtendsVisibleFrameDownToPhysicalScreenBottom() {
+        let visible = CGRect(x: 10, y: 80, width: 1_440, height: 820)
+        let screen = CGRect(x: 10, y: 0, width: 1_440, height: 925)
+
+        XCTAssertEqual(
+            HUDGeometryResolver.placementBounds(
+                visibleFrame: visible,
+                screenFrame: screen
+            ),
+            CGRect(x: 10, y: 0, width: 1_440, height: 900)
+        )
+    }
+
+    @MainActor
+    func testPlacementBoundsKeepsVisibleBottomWhenDockIsHidden() {
+        let visible = CGRect(x: 0, y: 0, width: 1_440, height: 875)
+        let screen = CGRect(x: 0, y: 0, width: 1_440, height: 900)
+
+        XCTAssertEqual(
+            HUDGeometryResolver.placementBounds(
+                visibleFrame: visible,
+                screenFrame: screen
+            ),
+            visible
+        )
+    }
+
+    func testUpperRightFallbackHonorsHorizontalOffset() {
+        let caret = CGRect(x: 350, y: 60, width: 0, height: 24)
+        let placement = HUDLayout.placement(
+            near: CGRect(x: 300, y: 20, width: 180, height: 32),
+            panelSize: panelSize,
+            visibleFrame: visibleFrame,
+            spacing: 7,
+            inputCaretRect: caret,
+            horizontalOffset: 18
+        )
+
+        XCTAssertEqual(placement.placementMode, .upperRightOfCaret)
+        XCTAssertEqual(placement.frame.minX, 375, accuracy: 0.001)
+        XCTAssertEqual(placement.frame.minY, 115, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(
+            placement.frame.minY - caret.maxY,
+            caret.height
+        )
+        XCTAssertLessThanOrEqual(
+            placement.frame.maxX,
+            visibleFrame.maxX
+        )
+        XCTAssertLessThanOrEqual(
+            placement.frame.maxY,
+            visibleFrame.maxY
+        )
+    }
+
+    @MainActor
+    func testCapsuleLocalRectsMatchCommittedWindowsAndExcludeGaps() {
+        let items = [HUDItem(id: 880, number: 1, text: "Dinner")]
+        let cards = [
+            HUDCommittedCard(sourceText: "学习", translation: "공부하다"),
+            HUDCommittedCard(sourceText: "苹果", translation: nil),
+        ]
+        let metrics = HUDLayoutMetrics()
+        let rects = HUDLayoutPlan.capsuleLocalRects(
+            for: items,
+            layoutStyle: .candidateRow,
+            appearance: .default,
+            committedCards: cards
+        )
+
+        XCTAssertEqual(rects.count, 3)
+        XCTAssertEqual(rects[0].minX, 0, accuracy: 0.001)
+        XCTAssertEqual(
+            rects[0].height,
+            HUDLayoutPlan(
+                itemCount: items.count,
+                layoutStyle: .candidateRow
+            ).panelHeight,
+            accuracy: 0.001
+        )
+        for index in 1..<rects.count {
+            XCTAssertEqual(
+                rects[index].minX - rects[index - 1].maxX,
+                metrics.committedCardWindowSpacing,
+                accuracy: 0.001
+            )
+        }
+        let naturalWidth = HUDLayoutPlan.naturalPanelWidth(
+            for: items,
+            committedCards: cards
+        )
+        XCTAssertEqual(
+            naturalWidth - rects.last!.maxX,
+            metrics.measurementSafetyPadding,
+            accuracy: 0.001
+        )
+
+        let regions = HUDHitRegions(capsuleRects: rects)
+        XCTAssertTrue(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: rects[0].midX,
+                    y: rects[0].midY
+                )
+            )
+        )
+        XCTAssertFalse(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: rects[0].maxX
+                        + metrics.committedCardWindowSpacing / 2,
+                    y: rects[0].midY
+                )
+            )
+        )
+    }
+
+    @MainActor
+    func testSingleWindowCapsuleRejectsRoundedCornersAndTrailingPadding()
+        throws
+    {
+        let items = [HUDItem(id: 881, number: 1, text: "Dinner")]
+        let rects = HUDLayoutPlan.capsuleLocalRects(
+            for: items,
+            layoutStyle: .candidateRow
+        )
+        let capsule = try XCTUnwrap(rects.first)
+        let regions = HUDHitRegions(capsuleRects: rects)
+
+        XCTAssertEqual(rects.count, 1)
+        XCTAssertTrue(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: capsule.midX,
+                    y: capsule.midY
+                )
+            )
+        )
+        XCTAssertFalse(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: capsule.minX + 0.5,
+                    y: capsule.minY + 0.5
+                )
+            )
+        )
+        XCTAssertFalse(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: capsule.maxX - 0.5,
+                    y: capsule.minY + 0.5
+                )
+            )
+        )
+        let naturalWidth = HUDLayoutPlan.naturalPanelWidth(
+            for: items
+        )
+        XCTAssertEqual(
+            naturalWidth - capsule.maxX,
+            HUDLayoutMetrics().measurementSafetyPadding,
+            accuracy: 0.001
+        )
+        XCTAssertFalse(
+            regions.contains(
+                localPoint: CGPoint(
+                    x: capsule.maxX + 1,
+                    y: capsule.midY
+                )
+            )
+        )
+        let panelFrame = CGRect(
+            x: 300,
+            y: 400,
+            width: naturalWidth,
+            height: capsule.height
+        )
+        XCTAssertTrue(
+            regions.contains(
+                screenPoint: CGPoint(
+                    x: panelFrame.minX + capsule.midX,
+                    y: panelFrame.minY + capsule.midY
+                ),
+                panelFrame: panelFrame
+            )
+        )
+        XCTAssertFalse(
+            regions.contains(
+                screenPoint: CGPoint(
+                    x: panelFrame.minX + capsule.maxX + 1,
+                    y: panelFrame.minY + capsule.midY
+                ),
+                panelFrame: panelFrame
+            )
+        )
+    }
+
+    @MainActor
+    func testResolverKeepsHUDInDockAreaBeforePhysicalBottom() throws {
+        let screen = try XCTUnwrap(
+            NSScreen.screens.first(where: {
+                $0.frame.origin == .zero
+            }) ?? NSScreen.main
+        )
+        let dockHeight =
+            screen.visibleFrame.minY - screen.frame.minY
+        guard dockHeight > 40 else {
+            throw XCTSkip(
+                "No visible bottom Dock area on this display"
+            )
+        }
+        let candidateMinY = screen.visibleFrame.minY + 20
+        let candidateQuartzY =
+            screen.frame.maxY - candidateMinY - 32
+        let request = HUDPresentationRequest(
+            revision: 1,
+            items: [
+                HUDItem(
+                    id: 0,
+                    number: 1,
+                    text: "Dinner",
+                    isSelected: true
+                )
+            ],
+            layoutStyle: .selectedTranslations,
+            appearance: .default,
+            screenRect: CGRect(
+                x: screen.visibleFrame.minX + 300,
+                y: candidateQuartzY,
+                width: 180,
+                height: 32
+            ),
+            inputCaretRect: nil,
+            spacing: 7,
+            opacity: 0.8
+        )
+        var resolver = HUDGeometryResolver()
+
+        let layout = try XCTUnwrap(resolver.resolve(request))
+
+        XCTAssertTrue(layout.placesBelow)
+        XCTAssertLessThan(
+            layout.targetFrame.minY,
+            screen.visibleFrame.minY
+        )
     }
 
 }

@@ -32,6 +32,7 @@ extension MonitoringController {
             startCommittedWordTranslationIfNeeded(
                 text: committedText,
                 anchorRect: committedWordAnchor,
+                geometry: committedWordPresentationGeometry(),
                 hostProcessIdentifier: endingHostProcessIdentifier
             )
         }
@@ -115,6 +116,21 @@ extension MonitoringController {
             return highlight.cgRect
         }
         return latestInputCaretRect
+    }
+
+    /// Captures the live input caret and candidate geometry alongside the
+    /// committed word anchor, before `invalidateCandidate` clears the
+    /// session state. A committed card that opens the HUD without a live
+    /// preview can then use the real input line to avoid covering it.
+    func committedWordPresentationGeometry(
+        fallbackCaretRect: CGRect? = nil
+    ) -> CommittedWordPresentationGeometry {
+        CommittedWordPresentationGeometry(
+            inputCaretRect: latestInputCaretRect ?? fallbackCaretRect,
+            inputFieldRect: latestInputFieldRect,
+            candidateSurfaceRect: latestCandidateSurfaceFrame,
+            candidateLayoutOrientation: latestCandidateLayoutOrientation
+        )
     }
 
     /// Captures the pre-caret reference for the committed-word diff at
@@ -273,6 +289,7 @@ extension MonitoringController {
     func startCommittedWordTranslationIfNeeded(
         text: String?,
         anchorRect: CGRect?,
+        geometry: CommittedWordPresentationGeometry,
         hostProcessIdentifier: pid_t? = nil
     ) {
         guard enablesCommittedWordTranslation else { return }
@@ -303,7 +320,8 @@ extension MonitoringController {
                     id: entryID,
                     sourceText: word,
                     translation: latest.text,
-                    anchorRect: anchorRect
+                    anchorRect: anchorRect,
+                    geometry: geometry
                 )
             )
             return
@@ -312,7 +330,8 @@ extension MonitoringController {
             .committedWordPending(
                 id: entryID,
                 sourceText: word,
-                anchorRect: anchorRect
+                anchorRect: anchorRect,
+                geometry: geometry
             )
         )
         let mode = mode
@@ -342,6 +361,7 @@ extension MonitoringController {
             id: entryID,
             sourceText: word,
             anchorRect: anchorRect,
+            geometry: geometry,
             task: task
         )
         committedTranslationOrder.append(entryID)
@@ -404,7 +424,8 @@ extension MonitoringController {
                 id: id,
                 sourceText: entry.sourceText,
                 translation: result.text,
-                anchorRect: entry.anchorRect
+                anchorRect: entry.anchorRect,
+                geometry: entry.geometry
             )
         )
     }

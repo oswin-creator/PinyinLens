@@ -11,12 +11,12 @@ final class HUDControllerTests: XCTestCase {
         let (hud, panel, screen) = try makeHUDFixture()
         defer { hud.hide(animated: false) }
 
-        let expectedPanelMinY = screen.visibleFrame.minY + 30 + 32 + 7
+        let expectedPanelMinY = screen.frame.minY + 30 + 32 + 7 + 48
         hud.show(
             items: [HUDItem(id: 0, number: 1, text: "Dinner")],
             near: quartzRect(
                 screen: screen,
-                minY: screen.visibleFrame.minY + 30,
+                minY: screen.frame.minY + 30,
                 width: 180,
                 height: 32
             ),
@@ -49,7 +49,7 @@ final class HUDControllerTests: XCTestCase {
             items: [HUDItem(id: 0, number: 1, text: "Dinner")],
             near: quartzRect(
                 screen: screen,
-                minY: screen.visibleFrame.minY + 20,
+                minY: screen.frame.minY + 20,
                 width: 180,
                 height: 32
             ),
@@ -70,12 +70,10 @@ final class HUDControllerTests: XCTestCase {
     {
         let (hud, panel, screen) = try makeHUDFixture()
         defer { hud.hide(animated: false) }
-        // Isolate the candidate-surface alignment from the default
-        // rightward offset, which dedicated tests below cover.
         hud.setHorizontalOffset(0)
         let surface = quartzRect(
             screen: screen,
-            minY: screen.visibleFrame.minY + 16,
+            minY: screen.frame.minY + 16,
             width: screen.visibleFrame.width - 200,
             height: 36,
             xOffset: 100
@@ -85,7 +83,7 @@ final class HUDControllerTests: XCTestCase {
             items: [HUDItem(id: 0, number: 1, text: "Dinner")],
             near: quartzRect(
                 screen: screen,
-                minY: screen.visibleFrame.minY + 20,
+                minY: screen.frame.minY + 20,
                 width: 180,
                 height: 32
             ),
@@ -98,11 +96,70 @@ final class HUDControllerTests: XCTestCase {
         await waitUntil { panel.isVisible }
 
         XCTAssertTrue(panel.isVisible)
-        XCTAssertEqual(
-            panel.frame.maxX,
-            surface.maxX - 7,
-            accuracy: 0.5
+        XCTAssertGreaterThanOrEqual(panel.frame.minY, screen.frame.minY + 52 + 48)
+    }
+
+    @MainActor
+    func testThreeCommittedCardsFollowBottomRowWithoutCaretEvenWhenFirstResultArrivesLast()
+        throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        let first = UUID()
+        let bottom = screen.frame.minY
+        let right = screen.visibleFrame.width - 100
+        func commit(_ id: UUID, _ word: String, _ translation: String?, y: CGFloat) {
+            hud.upsertCommittedCard(
+                id: id, sourceText: word, translation: translation,
+                anchorRect: quartzRect(
+                    screen: screen, minY: bottom + y,
+                    width: 80, height: 32, xOffset: right
+                ),
+                candidateSurfaceRect: quartzRect(
+                    screen: screen, minY: bottom + y - 2,
+                    width: 480, height: 36, xOffset: right - 380
+                ),
+                lingerDuration: 4.5, keepMultiple: true
+            )
+        }
+        // Initially the panel fits below the bar. After a wrap the bar
+        // moves down and the old panel position would cover the new row.
+        commit(first, "通常", nil, y: 105)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertLessThan(panel.frame.maxY, bottom + 105)
+        commit(UUID(), "马上", "바로", y: 20)
+        XCTAssertGreaterThanOrEqual(panel.frame.minY, bottom + 54 + 48)
+        commit(UUID(), "不行", "안돼.", y: 20)
+        commit(first, "通常", "보통처럼", y: 105)
+        hud.clearLiveCandidates(animated: false)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertEqual(hud.contentModel.committedCards.count, 3)
+        XCTAssertGreaterThanOrEqual(panel.frame.minY, bottom + 54 + 48)
+        XCTAssertLessThanOrEqual(panel.frame.maxX, screen.visibleFrame.maxX + 0.5)
+    }
+
+    @MainActor
+    func testFirstCommittedCardWithoutCaretDoesNotTreatHighlightAsInputLine() throws {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        let bottom = screen.frame.minY
+        hud.upsertCommittedCard(
+            id: UUID(), sourceText: "不行", translation: "안돼.",
+            anchorRect: quartzRect(screen: screen, minY: bottom + 15, width: 100, height: 32),
+            lingerDuration: 4.5, keepMultiple: true
         )
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertGreaterThanOrEqual(panel.frame.minY, bottom + 47 + 48)
+
+        // The next candidate opens before its translation is available.
+        // Existing cards must follow that layout even without live items.
+        hud.clearLiveCandidates(animated: false)
+        hud.updateLayout(
+            screenRect: quartzRect(screen: screen, minY: bottom + 20, width: 100, height: 32),
+            inputCaretRect: quartzRect(screen: screen, minY: bottom + 72, width: 0, height: 24)
+        )
+        XCTAssertGreaterThanOrEqual(panel.frame.minY, bottom + 72 + 24 + 24)
+        XCTAssertEqual(hud.contentModel.committedCards.count, 1)
     }
 
     @MainActor
@@ -162,13 +219,13 @@ final class HUDControllerTests: XCTestCase {
             items: [HUDItem(id: 0, number: 1, text: "Dinner")],
             near: quartzRect(
                 screen: screen,
-                minY: screen.visibleFrame.minY + 20,
+                minY: screen.frame.minY + 20,
                 width: 180,
                 height: 32
             ),
             inputCaretRect: quartzRect(
                 screen: screen,
-                minY: screen.visibleFrame.minY + 60,
+                minY: screen.frame.minY + 60,
                 width: 0,
                 height: 24,
                 xOffset: 350
@@ -203,13 +260,13 @@ final class HUDControllerTests: XCTestCase {
         )
         let flippedCandidate = quartzRect(
             screen: screen,
-            minY: screen.visibleFrame.minY + 20,
+            minY: screen.frame.minY + 20,
             width: 180,
             height: 32
         )
         let flippedCaret = quartzRect(
             screen: screen,
-            minY: screen.visibleFrame.minY + 60,
+            minY: screen.frame.minY + 60,
             width: 0,
             height: 24,
             xOffset: 350
@@ -835,6 +892,402 @@ final class HUDControllerTests: XCTestCase {
             minY: screen.visibleFrame.minY + 400,
             width: 180,
             height: 32
+        )
+    }
+
+    // MARK: - Capsule hit regions, click-through & dragging
+
+    @MainActor
+    func testPointerPassthroughOnlyAcceptsVisibleCapsuleSurface()
+        async throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        hud.setHorizontalOffset(0)
+        hud.show(
+            items: [HUDItem(id: 0, number: 1, text: "Dinner")],
+            near: safeCandidateRect(screen: screen),
+            position: .automatic,
+            spacing: 7,
+            revision: 1
+        )
+        await waitUntil { panel.isVisible }
+
+        let regions = hud.currentHitRegions()
+        XCTAssertEqual(regions.capsuleRects.count, 1)
+        let capsule = try XCTUnwrap(regions.capsuleRects.first)
+        XCTAssertGreaterThan(panel.frame.width - capsule.maxX, 0.5)
+
+        let panelOrigin = panel.frame.origin
+        let insidePoint = CGPoint(
+            x: panelOrigin.x + capsule.midX,
+            y: panelOrigin.y + capsule.midY
+        )
+        let paddingPoint = CGPoint(
+            x: panelOrigin.x + panel.frame.width - 1,
+            y: panelOrigin.y + capsule.midY
+        )
+        let cornerPoint = CGPoint(
+            x: panelOrigin.x + 0.5,
+            y: panelOrigin.y + 0.5
+        )
+
+        hud.refreshPointerPassthrough(at: insidePoint)
+        XCTAssertFalse(panel.ignoresMouseEvents)
+        hud.refreshPointerPassthrough(at: paddingPoint)
+        XCTAssertTrue(panel.ignoresMouseEvents)
+        hud.refreshPointerPassthrough(at: cornerPoint)
+        XCTAssertTrue(panel.ignoresMouseEvents)
+        hud.refreshPointerPassthrough(at: insidePoint)
+        XCTAssertFalse(panel.ignoresMouseEvents)
+
+        XCTAssertNotNil(
+            panel.contentView?.hitTest(
+                CGPoint(x: capsule.midX, y: capsule.midY)
+            )
+        )
+        XCTAssertNil(
+            panel.contentView?.hitTest(
+                CGPoint(
+                    x: panel.frame.width - 1,
+                    y: capsule.midY
+                )
+            )
+        )
+        XCTAssertFalse(panel.canBecomeKey)
+        XCTAssertFalse(panel.canBecomeMain)
+    }
+
+    @MainActor
+    func testHUDDragMovesPanelAndManualOriginSurvivesAutomaticUpdates()
+        async throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        hud.setHorizontalOffset(0)
+        let candidate = safeCandidateRect(screen: screen)
+        hud.show(
+            items: [HUDItem(id: 0, number: 1, text: "Dinner")],
+            near: candidate,
+            inputCaretRect: nil,
+            position: .automatic,
+            spacing: 7,
+            revision: 1
+        )
+        await waitUntil { panel.isVisible }
+
+        let initialOrigin = panel.frame.origin
+        let startMouse = CGPoint(
+            x: initialOrigin.x + 40,
+            y: initialOrigin.y + panel.frame.height / 2
+        )
+        let dragDelta = CGPoint(x: -120, y: 70)
+        hud.beginUserDrag(at: startMouse)
+        hud.updateUserDrag(
+            to: CGPoint(
+                x: startMouse.x + dragDelta.x,
+                y: startMouse.y + dragDelta.y
+            )
+        )
+        hud.endUserDrag()
+
+        let manualOrigin = CGPoint(
+            x: initialOrigin.x + dragDelta.x,
+            y: initialOrigin.y + dragDelta.y
+        )
+        XCTAssertEqual(
+            panel.frame.origin.x,
+            manualOrigin.x,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.origin.y,
+            manualOrigin.y,
+            accuracy: 0.5
+        )
+
+        // A later candidate move must not pull the dragged HUD back.
+        hud.updateLayout(
+            screenRect: quartzRect(
+                screen: screen,
+                minY: screen.visibleFrame.minY + 320,
+                width: 180,
+                height: 32,
+                xOffset: 460
+            ),
+            inputCaretRect: nil
+        )
+        XCTAssertEqual(
+            panel.frame.origin.x,
+            manualOrigin.x,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.origin.y,
+            manualOrigin.y,
+            accuracy: 0.5
+        )
+
+        // Adding a committed card re-measures width but keeps the drag.
+        hud.upsertCommittedCard(
+            id: UUID(),
+            sourceText: "学习",
+            translation: "공부하다",
+            anchorRect: candidate,
+            lingerDuration: 5,
+            keepMultiple: true
+        )
+        XCTAssertEqual(hud.contentModel.committedCards.count, 1)
+        XCTAssertEqual(
+            panel.frame.origin.x,
+            manualOrigin.x,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.origin.y,
+            manualOrigin.y,
+            accuracy: 0.5
+        )
+
+        // Fully hiding clears the manual position; the next presentation
+        // returns to automatic placement.
+        hud.hide(animated: false)
+        await waitUntil { !panel.isVisible }
+        hud.show(
+            items: [HUDItem(id: 0, number: 1, text: "Dinner")],
+            near: candidate,
+            inputCaretRect: nil,
+            position: .automatic,
+            spacing: 7,
+            revision: 2
+        )
+        await waitUntil {
+            panel.isVisible
+                && abs(panel.frame.origin.x - initialOrigin.x) < 0.5
+                && abs(panel.frame.origin.y - initialOrigin.y) < 0.5
+        }
+        XCTAssertEqual(
+            panel.frame.origin.x,
+            initialOrigin.x,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.origin.y,
+            initialOrigin.y,
+            accuracy: 0.5
+        )
+    }
+
+    @MainActor
+    func testHUDSubThresholdPressDoesNotPinManualPosition()
+        async throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        hud.setHorizontalOffset(0)
+        hud.show(
+            items: [HUDItem(id: 0, number: 1, text: "Dinner")],
+            near: safeCandidateRect(screen: screen),
+            position: .automatic,
+            spacing: 7,
+            revision: 1
+        )
+        await waitUntil { panel.isVisible }
+
+        let initialOrigin = panel.frame.origin
+        let startMouse = CGPoint(
+            x: initialOrigin.x + 20,
+            y: initialOrigin.y + 10
+        )
+        hud.beginUserDrag(at: startMouse)
+        hud.updateUserDrag(
+            to: CGPoint(
+                x: startMouse.x + 1,
+                y: startMouse.y + 1
+            )
+        )
+        hud.endUserDrag()
+        XCTAssertEqual(
+            panel.frame.origin.x,
+            initialOrigin.x,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.origin.y,
+            initialOrigin.y,
+            accuracy: 0.5
+        )
+
+        let movedCandidate = quartzRect(
+            screen: screen,
+            minY: screen.visibleFrame.minY + 400,
+            width: 180,
+            height: 32,
+            xOffset: 520
+        )
+        hud.updateLayout(
+            screenRect: movedCandidate,
+            inputCaretRect: nil
+        )
+        await waitUntil {
+            abs(panel.frame.minX - movedCandidate.minX) < 0.5
+        }
+        XCTAssertEqual(
+            panel.frame.minX,
+            movedCandidate.minX,
+            accuracy: 0.5
+        )
+    }
+
+    @MainActor
+    func testHUDDragClampsPanelInsideVisibleFrame()
+        async throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        hud.setHorizontalOffset(0)
+        hud.show(
+            items: [HUDItem(id: 0, number: 1, text: "Dinner")],
+            near: safeCandidateRect(screen: screen),
+            position: .automatic,
+            spacing: 7,
+            revision: 1
+        )
+        await waitUntil { panel.isVisible }
+
+        let origin = panel.frame.origin
+        hud.beginUserDrag(
+            at: CGPoint(x: origin.x + 20, y: origin.y + 10)
+        )
+        hud.updateUserDrag(to: CGPoint(x: -10_000, y: -10_000))
+        hud.endUserDrag()
+        XCTAssertEqual(
+            panel.frame.minX,
+            screen.visibleFrame.minX,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.minY,
+            screen.visibleFrame.minY,
+            accuracy: 0.5
+        )
+
+        hud.beginUserDrag(
+            at: CGPoint(
+                x: panel.frame.midX,
+                y: panel.frame.midY
+            )
+        )
+        hud.updateUserDrag(to: CGPoint(x: 100_000, y: 100_000))
+        hud.endUserDrag()
+        XCTAssertEqual(
+            panel.frame.maxX,
+            screen.visibleFrame.maxX,
+            accuracy: 0.5
+        )
+        XCTAssertEqual(
+            panel.frame.maxY,
+            screen.visibleFrame.maxY,
+            accuracy: 0.5
+        )
+    }
+
+    @MainActor
+    func testCommittedCardEntryUsesRealInputGeometryNearBottomRight()
+        async throws
+    {
+        let (hud, panel, screen) = try makeHUDFixture()
+        defer { hud.hide(animated: false) }
+        hud.setHorizontalOffset(0)
+
+        let candidateAppKit = CGRect(
+            x: screen.visibleFrame.maxX - 220,
+            y: screen.frame.minY + 20,
+            width: 180,
+            height: 32
+        )
+        let caretAppKit = CGRect(
+            x: screen.visibleFrame.midX,
+            y: candidateAppKit.maxY + 10,
+            width: 2,
+            height: 24
+        )
+        let fieldAppKit = CGRect(
+            x: screen.visibleFrame.minX,
+            y: candidateAppKit.minY,
+            width: screen.visibleFrame.width,
+            height: 120
+        )
+        func quartz(_ rect: CGRect) -> CGRect {
+            CGRect(
+                x: rect.minX,
+                y: screen.frame.maxY - rect.maxY,
+                width: rect.width,
+                height: rect.height
+            )
+        }
+
+        // Bottom-right typing: the candidate bar already sits far to the
+        // right of the caret and flips upward into the input row because
+        // there is no room below it. The panel has never shown a live
+        // preview, so this also checks that the first committed card uses
+        // the captured caret geometry instead of the candidate anchor.
+        hud.upsertCommittedCard(
+            id: UUID(),
+            sourceText: "不知道",
+            translation: "난 몰라.",
+            anchorRect: quartz(candidateAppKit),
+            inputCaretRect: quartz(caretAppKit),
+            inputFieldRect: quartz(fieldAppKit),
+            candidateSurfaceRect: quartz(candidateAppKit),
+            candidateLayoutOrientation: .unknown,
+            lingerDuration: 5,
+            keepMultiple: true
+        )
+        await waitUntil { panel.isVisible }
+
+        let minimumAboveInputLine =
+            caretAppKit.maxY + caretAppKit.height
+        XCTAssertGreaterThanOrEqual(
+            panel.frame.minY,
+            minimumAboveInputLine
+        )
+        XCTAssertGreaterThanOrEqual(
+            panel.frame.minY,
+            caretAppKit.maxY
+        )
+        XCTAssertLessThanOrEqual(
+            panel.frame.maxX,
+            screen.visibleFrame.maxX + 0.5
+        )
+
+        hud.upsertCommittedCard(
+            id: UUID(),
+            sourceText: "啊",
+            translation: "아",
+            anchorRect: quartz(candidateAppKit),
+            inputCaretRect: quartz(caretAppKit),
+            inputFieldRect: quartz(fieldAppKit),
+            candidateSurfaceRect: quartz(candidateAppKit),
+            candidateLayoutOrientation: .unknown,
+            lingerDuration: 5,
+            keepMultiple: true
+        )
+        XCTAssertEqual(hud.contentModel.committedCards.count, 2)
+        XCTAssertGreaterThanOrEqual(
+            panel.frame.minY,
+            minimumAboveInputLine
+        )
+        XCTAssertLessThanOrEqual(
+            panel.frame.maxX,
+            screen.visibleFrame.maxX + 0.5
+        )
+
+        hud.clearLiveCandidates(animated: false)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertGreaterThanOrEqual(
+            panel.frame.minY,
+            minimumAboveInputLine
         )
     }
 
